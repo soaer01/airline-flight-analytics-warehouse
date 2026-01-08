@@ -1,0 +1,38 @@
+Average Flights per Airline = 
+DIVIDE([Total Flights], DISTINCTCOUNT('Dim Airline'[Airline Name]))
+
+Cancellation Rate % = 
+DIVIDE(
+    COUNTROWS(FILTER('Fact Flights', 'Fact Flights'[Cancelled Flag] = TRUE)),
+    [Total Flights]
+)
+
+Carrier Delay Minutes = SUM('Fact Flights'[Delay Carrier (min)])
+
+Diversion Rate % = 
+DIVIDE(
+    CALCULATE([Total Flights], 'Fact Flights'[Diverted Flag] = TRUE),
+    [Total Flights]
+)
+
+On-Time % = DIVIDE([On-Time Flights], [Total Flights])
+
+On-Time Flights = 
+CALCULATE(
+    [Total Flights],
+    'Fact Flights'[Departure Delay (min)] <= 15
+)
+
+Top Airline = 
+TOPN(1, VALUES('Dim Airline'[Airline Name]), [Total Flights], DESC)
+
+Total Flights = COUNTROWS('Fact Flights')
+
+
+YoY Flights % = 
+VAR PrevYear =
+    CALCULATE(
+        [Total Flights],
+        DATEADD('Dim Date'[Full Date], -1, YEAR)
+    )
+RETURN DIVIDE([Total Flights] - PrevYear, PrevYear)

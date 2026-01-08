@@ -1,0 +1,7 @@
+YoY Flights % = 
+VAR PrevYear =
+    CALCULATE(
+        [Total Flights],
+        DATEADD('Dim Date'[Full Date], -1, YEAR)
+    )
+RETURN DIVIDE([Total Flights] - PrevYear, PrevYear)
