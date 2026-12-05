@@ -3,339 +3,626 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airline Flight Performance</title>
-<meta name="description" content="U.S. airline on-time performance, delays and cancellations 2019-2023, from a PostgreSQL/DuckDB star-schema data warehouse.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Airline Ops · U.S. Flight Performance 2019–2023</title>
+<meta name="description" content="U.S. airline on-time performance, delays and cancellations 2019-2023, from a DuckDB/PostgreSQL star-schema data warehouse.">
+<link rel="icon" href="assets/airline_logo.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
 <style>
+/* Airline Ops theme: same tokens as the Power BI report (powerbi/AirlineOps.json) */
 :root {
   color-scheme: light;
-  --bg: #f4f5f7; --surface: #ffffff; --border: #e3e5e9;
-  --text: #191919; --text-2: #5c6270; --grid: #eceef1;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
-  --seq-lo: #e8f1fc; --seq-hi: #0e3d7e;
-  --good: #0a8a1f; --bad: #c93334; --accent: #1757ac;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #111214; --surface: #1b1c1f; --border: #2c2e33;
-    --text: #efefef; --text-2: #a2a6ae; --grid: #2a2c30;
-    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
-    --seq-lo: #1d2633; --seq-hi: #84b9f3;
-    --good: #3cc055; --bad: #eb6263; --accent: #84b9f3;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #111214; --surface: #1b1c1f; --border: #2c2e33;
-  --text: #efefef; --text-2: #a2a6ae; --grid: #2a2c30;
-  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
-  --seq-lo: #1d2633; --seq-hi: #84b9f3;
-  --good: #3cc055; --bad: #eb6263; --accent: #84b9f3;
+  --side: #22283a; --side-hover: #343c55; --slate: #2e3650; --gold: #f2b233;
+  --canvas: #eceef3; --surface: #ffffff; --surface-alt: #f5f6f9; --border: #e1e4ec;
+  --ink: #1b1f2a; --muted: #5f6677; --tile-text: #e6e8f0; --tile-sub: #aab0c4; --light: #c9ccd8;
+  --focus: #3f6e9e;
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 Inter, system-ui, sans-serif; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 24px 16px 40px; }
-header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
-h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
-.sub { color: var(--text-2); font-size: 13px; }
-.sub a { color: var(--accent); }
-.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.filters label { font-size: 12px; color: var(--text-2); display: flex; flex-direction: column; gap: 3px; }
-select, button { font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 8px; padding: 6px 10px; min-width: 120px; }
-button { cursor: pointer; min-width: 0; align-self: flex-end; }
-button:hover, select:hover { border-color: var(--text-2); }
-.grid { display: grid; gap: 14px; grid-template-columns: repeat(12, 1fr); }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
-.card h2 { font-size: 14px; margin: 0; font-weight: 600; }
-.card .note { font-size: 12px; color: var(--text-2); margin: 2px 0 6px; }
-.kpis { grid-column: span 12; display: grid; gap: 14px; grid-template-columns: repeat(5, 1fr); }
-.kpi .label { font-size: 12px; color: var(--text-2); }
-.kpi .value { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
-.kpi .delta { font-size: 12px; color: var(--text-2); min-height: 18px; }
-.delta .up-good, .delta .down-good { color: var(--good); font-weight: 600; }
-.delta .up-bad, .delta .down-bad { color: var(--bad); font-weight: 600; }
-.w6 { grid-column: span 6; } .w7 { grid-column: span 7; } .w5 { grid-column: span 5; } .w12 { grid-column: span 12; }
-.chart { width: 100%; height: 280px; }
-.chart.tall { height: 360px; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 14px/1.45 var(--font); }
+a { color: var(--slate); }
+.app { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; padding: 12px; min-height: 100vh; }
+
+/* sidebar */
+.side { background: var(--side); border-radius: 16px; padding: 18px 14px 16px; color: var(--tile-text);
+  display: flex; flex-direction: column; position: sticky; top: 12px; height: calc(100vh - 24px); overflow-y: auto; }
+.brand { text-align: center; }
+.brand img { width: 108px; height: auto; display: block; margin: 0 auto 4px; }
+.brand .name { font-size: 19px; font-weight: 700; color: #fff; letter-spacing: .02em; }
+.brand .tag { font-size: 12px; color: var(--tile-sub); }
+nav { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
+nav a { display: block; padding: 10px 14px; border-radius: 10px; border: 1px solid #343c55; color: var(--tile-text);
+  text-decoration: none; font-size: 15px; font-weight: 600; }
+nav a:hover { background: var(--side-hover); }
+nav a[aria-current="page"] { background: #fff; border-color: #fff; color: var(--ink); }
+.side .note { margin-top: auto; padding-top: 18px; font-size: 12px; color: var(--tile-sub); }
+.side .note b { color: var(--tile-text); display: block; }
+.side .note a { color: var(--tile-text); }
+
+/* header */
+main { min-width: 0; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin: 0 0 14px; }
+h1 { font-size: 26px; font-weight: 600; margin: 0; letter-spacing: -.01em; line-height: 1.2; }
+.sub { color: var(--muted); font-size: 13px; margin-top: 3px; max-width: 760px; }
+.filters { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+.fcard { background: var(--surface); border-radius: 10px; padding: 6px 10px 10px; display: flex; flex-direction: column;
+  gap: 4px; font-size: 12px; color: var(--muted); }
+.fcard select { font: inherit; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 8px; min-width: 118px; height: 32px; }
+#f-airline { min-width: 196px; }
+.reset { display: flex; align-items: center; gap: 8px; background: var(--slate); color: #fff; border: 0; border-radius: 10px;
+  padding: 0 16px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; min-height: 44px; }
+.reset:hover { background: #3a4462; }
+.reset svg { width: 18px; height: 18px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* grid, tiles, cards */
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+.page[hidden] { display: none; }
+.kpis { grid-column: span 12; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--slate); border-radius: 12px; padding: 14px 10px 12px; text-align: center; min-width: 0; }
+.tile .v { color: var(--gold); font-size: 30px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile .l { color: var(--tile-text); font-size: 13px; margin-top: 4px; }
+.tile .d { color: var(--tile-sub); font-size: 12px; margin-top: 2px; }
+.tile .d b { color: var(--tile-text); font-weight: 600; }
+.card { background: var(--surface); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.card h3 { font-size: 15px; font-weight: 600; margin: 0; }
+.card .cs { font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+.stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.w4 { grid-column: span 4; } .w5 { grid-column: span 5; } .w6 { grid-column: span 6; }
+.w7 { grid-column: span 7; } .w8 { grid-column: span 8; } .w12 { grid-column: span 12; }
+.chart { width: 100%; height: 290px; } .chart.tall { height: 380px; } .chart.hero { height: 420px; } .chart.short { height: 250px; }
+
+/* tables and pills */
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-th { text-align: left; font-weight: 600; color: var(--text-2); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-td { padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 7px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 7px 8px; border-bottom: 1px solid var(--canvas); white-space: nowrap; }
 td.num, th.num { text-align: right; }
-.bar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--s1); vertical-align: middle; margin-right: 6px; }
-.checks { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
-.checks li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
-.ok { color: var(--good); font-weight: 700; } .fail { color: var(--bad); font-weight: 700; }
-.checks .detail { color: var(--text-2); font-size: 12px; }
+td.ap { max-width: 190px; overflow: hidden; text-overflow: ellipsis; } td.ap .city { color: var(--muted); }
+tbody tr.click { cursor: pointer; }
+tbody tr:hover td { background: var(--surface-alt); }
+tbody tr.sel td { background: #fdf3dc; }
+.dbar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--slate); vertical-align: middle; margin-right: 6px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
+.pill.on { background: #e3e7f4; color: #2e3650; }
+.pill.below { background: #fcebc7; color: #8a5a00; }
+.search { font: inherit; font-size: 13px; width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; margin-bottom: 6px; }
+.scroll { max-height: 520px; overflow: auto; }
+
+/* text cards */
+.explain dl { margin: 6px 0 0; display: grid; gap: 8px; font-size: 13px; }
+.explain dt { font-weight: 600; }
+.explain dd { margin: 0; color: var(--muted); }
 .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
-.flow span.step { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
-.flow .arrow { color: var(--text-2); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-.stats div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
-.stats b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
-.stats span { font-size: 12px; color: var(--text-2); }
-footer { margin-top: 18px; color: var(--text-2); font-size: 12px; }
-@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, 1fr); } .w6, .w7, .w5 { grid-column: span 12; } }
-@media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, 1fr); } .kpi .value { font-size: 22px; } .stats { grid-template-columns: 1fr 1fr; } }
+.flow .step { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.flow .arrow { color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.stats div { background: var(--slate); border-radius: 10px; padding: 10px 12px; }
+.stats b { display: block; font-size: 20px; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 12px; color: var(--tile-text); }
+.checks { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.checks li { display: flex; gap: 10px; align-items: baseline; font-size: 13px; }
+.checks .detail { color: var(--muted); font-size: 12px; }
+.empty { background: #fcebc7; color: #8a5a00; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-weight: 600; }
+footer { margin-top: 16px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 1180px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .w4, .w5, .w6, .w7, .w8 { grid-column: span 12; } }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-align: left; }
+  .brand img { width: 44px; margin: 0; }
+  .brand .tag { display: none; }
+  nav { margin: 0; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  nav a { padding: 7px 11px; font-size: 13px; }
+  .side .note { display: none; }
+}
+@media (max-width: 560px) { .filters { width: 100%; } .fcard { flex: 1 1 40%; } .fcard select, #f-airline { min-width: 0; width: 100%; } .reset { flex: 1 1 100%; justify-content: center; } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile .v { font-size: 24px; } .stats { grid-template-columns: 1fr 1fr; } h1 { font-size: 22px; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>U.S. Airline Flight Performance, 2019&ndash;2023</h1>
-      <div class="sub" id="scope">Loading&hellip;</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <img src="assets/airline_logo.png" alt="Airline Ops logo" width="108" height="81">
+      <div><div class="name">AIRLINE OPS</div><div class="tag">U.S. flight performance 2019–2023</div></div>
     </div>
-    <div class="filters">
-      <label>Year<select id="f-year"></select></label>
-      <label>Airline<select id="f-airline"></select></label>
-      <button id="f-reset" type="button">Reset</button>
-      <button id="f-theme" type="button" aria-label="Toggle dark mode">Dark</button>
-    </div>
-  </header>
+    <nav aria-label="Pages">
+      <a href="#overview">Overview</a>
+      <a href="#punctuality">Punctuality</a>
+      <a href="#airlines">Airlines</a>
+      <a href="#airports">Airports</a>
+      <a href="#disruptions">Disruptions</a>
+      <a href="#data">Data &amp; checks</a>
+    </nav>
+    <div class="note"><b>Data</b><span id="side-scope">U.S. DOT sample, 2019 to Aug 2023</span><br>
+      Click an airline bar, row or bubble to filter every page.<br>
+      <a href="https://github.com/soaer01/airline-flight-analytics-warehouse">Source on GitHub</a></div>
+  </aside>
 
-  <div class="grid">
-    <section class="kpis" id="kpis"></section>
+  <main>
+    <header class="top">
+      <div><h1 id="title">Airline Performance Overview</h1><div class="sub" id="subtitle"></div></div>
+      <div class="filters">
+        <label class="fcard">Year<select id="f-year"></select></label>
+        <label class="fcard">Airline<select id="f-airline"></select></label>
+        <button class="reset" id="f-reset" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+          Reset filters</button>
+      </div>
+    </header>
+    <div class="empty" id="empty" hidden>No flights match these filters. This airline did not fly in the selected year; pick another year or reset the filters.</div>
 
-    <section class="card w7"><h2>Flights per month</h2><div class="note">Scheduled flights in the sample</div><div class="chart" id="c-volume"></div></section>
-    <section class="card w5"><h2>On-time arrival rate per month</h2><div class="note">Arrived within 15 minutes of schedule, of flights that operated</div><div class="chart" id="c-ontime"></div></section>
-
-    <section class="card w6"><h2>On-time arrival rate by airline</h2><div class="note">Selected period; click a bar to filter</div><div class="chart tall" id="c-airlines"></div></section>
-    <section class="card w6"><h2>Where delay minutes come from</h2><div class="note">Share of attributed arrival-delay minutes, by year</div><div class="chart tall" id="c-causes"></div></section>
-
-    <section class="card w6"><h2>Cancellations by reason</h2><div class="note">Cancelled flights per month. The March&ndash;April 2020 spike (COVID-19 schedule cuts) is recorded under code D, &ldquo;security&rdquo;, in the source data</div><div class="chart" id="c-cancel"></div></section>
-    <section class="card w6"><h2>On-time rate by weekday and departure hour</h2><div class="note">Scheduled departure hour (local); colour scale below</div><div class="chart" id="c-heat"></div></section>
-
-    <section class="card w7"><h2>Busiest origin airports</h2><div class="note">Top 12 by flights in the selection</div><div id="t-airports"></div></section>
-    <section class="card w5"><h2>How this data was built</h2>
-      <div class="flow"><span class="step">Kaggle DOT data, 3M rows</span><span class="arrow">&rarr;</span><span class="step">Stratified sample</span><span class="arrow">&rarr;</span><span class="step">staging.raw_flights</span><span class="arrow">&rarr;</span><span class="step">Star schema</span><span class="arrow">&rarr;</span><span class="step">Validation</span><span class="arrow">&rarr;</span><span class="step">Marts &rarr; this page</span></div>
-      <div class="stats" id="stats"></div>
-      <ul class="checks" id="checks"></ul>
+    <!-- 1 Overview -->
+    <section class="page grid" data-page="overview">
+      <div class="kpis" id="k-overview"></div>
+      <div class="card w12"><h3>Flights per month and the A15 on-time rate</h3>
+        <div class="cs">Top: share of operated flights arriving within 15 minutes (dashed line = 80% benchmark). Bottom: operated and cancelled flights. April 2020 is the COVID-19 schedule cut.</div>
+        <div class="chart hero" id="c-trend"></div></div>
+      <div class="card w8"><h3>Where delay comes from: delay minutes per 100 flights, by cause</h3>
+        <div class="cs">Causes are reported for arrivals 15+ minutes late. The gold bar is the total.</div>
+        <div class="chart" id="c-waterfall"></div></div>
+      <div class="card w4 explain"><h3>Explore the dashboard</h3>
+        <dl>
+          <dt>Punctuality</dt><dd>When in the day and week do flights run late?</dd>
+          <dt>Airlines</dt><dd>Which airlines beat the 80% A15 benchmark?</dd>
+          <dt>Airports</dt><dd>Which of the busiest airports run on time?</dd>
+          <dt>Disruptions</dt><dd>What drives cancellations, and when did they spike?</dd>
+          <dt>Filters</dt><dd>Year and Airline apply to every page. Pick a year to compare tiles with the prior year. Hover any chart for exact values.</dd>
+        </dl></div>
     </section>
-  </div>
-  <footer id="foot"></footer>
+
+    <!-- 2 Punctuality -->
+    <section class="page grid" data-page="punctuality" hidden>
+      <div class="kpis" id="k-punct"></div>
+      <div class="card w12"><h3>A15 on-time rate by weekday and scheduled departure hour</h3>
+        <div class="cs">Darker = more punctual. Delay builds through the day as late aircraft stay late. Blank cells had fewer than 15 operated flights.</div>
+        <div class="chart" id="c-heat"></div></div>
+      <div class="card w7"><h3>On-time rate by scheduled departure hour</h3>
+        <div class="cs">Share of operated flights arriving within 15 minutes, 05:00 to 23:00 local time (overnight departures are too few). Gold = least punctual hour.</div>
+        <div class="chart short" id="c-hour"></div></div>
+      <div class="card w5"><h3>On-time rate by weekday</h3>
+        <div class="cs">Share of operated flights arriving within 15 minutes. Gold = least punctual day.</div>
+        <div class="chart short" id="c-dow"></div></div>
+    </section>
+
+    <!-- 3 Airlines -->
+    <section class="page grid" data-page="airlines" hidden>
+      <div class="card w8"><h3>Punctuality league table</h3>
+        <div class="cs">Ranked by A15 on-time arrival for the selected year. Status uses the 80% benchmark. Click a row to filter every page.</div>
+        <div id="t-league"></div></div>
+      <div class="stack w4">
+        <div class="card"><h3>Punctuality vs schedule completion</h3>
+          <div class="cs">Bubble size = flights. Top right: flies the schedule and arrives on time.</div>
+          <div class="chart" id="c-quadrant"></div></div>
+        <div class="card explain"><h3>Reading the scorecard</h3>
+          <dl>
+            <dt>A15</dt><dd>The U.S. DOT on-time standard: arrived within 15 minutes of schedule, among flights that operated.</dd>
+            <dt>80% benchmark</dt><dd>A reference line chosen for this report, not a regulation. The network average for 2019–2023 is about 82%.</dd>
+            <dt>vs network</dt><dd>Gap to all airlines in the selected year, in percentage points.</dd>
+            <dt>Delay min/100</dt><dd>Delay minutes per 100 operated flights, from the causes airlines report for arrivals 15+ minutes late.</dd>
+          </dl></div>
+      </div>
+    </section>
+
+    <!-- 4 Airports -->
+    <section class="page grid" data-page="airports" hidden>
+      <div class="kpis" id="k-airports"></div>
+      <div class="card w7"><h3>The 15 busiest origin airports, ranked by A15 on-time rate</h3>
+        <div class="cs">Flights departing from each airport. Gold = below the 80% benchmark (dashed line).</div>
+        <div class="chart" id="c-airports" style="height:560px"></div></div>
+      <div class="card w5"><h3>Origin airports by departures</h3>
+        <div class="cs">Small airports have few sampled flights. Type to search by code or city.</div>
+        <input class="search" id="s-airport" type="search" placeholder="Search airport or city" aria-label="Search airports">
+        <div class="scroll" id="t-airports"></div></div>
+    </section>
+
+    <!-- 5 Disruptions -->
+    <section class="page grid" data-page="disruptions" hidden>
+      <div class="kpis" id="k-disrupt"></div>
+      <div class="card w12"><h3>Cancellations per month, by reason</h3>
+        <div class="cs">The March–April 2020 spike (COVID-19 schedule cuts) is recorded under code D, "security", in the source data.</div>
+        <div class="chart" id="c-cancel"></div></div>
+      <div class="card w6"><h3>Cancellation rate by airline and reason</h3>
+        <div class="cs">Cancelled flights per 100 scheduled, selected year. Click a bar to filter.</div>
+        <div class="chart tall" id="c-cancel-air"></div></div>
+      <div class="card w6"><h3>Where delay minutes come from, by year</h3>
+        <div class="cs">Share of attributed arrival-delay minutes.</div>
+        <div class="chart tall" id="c-causes"></div></div>
+    </section>
+
+    <!-- 6 Data & checks -->
+    <section class="page grid" data-page="data" hidden>
+      <div class="card w7"><h3>Validation checks</h3>
+        <div class="cs">Run by the pipeline on every build, before the marts behind this page are written.</div>
+        <ul class="checks" id="checks"></ul></div>
+      <div class="card w5"><h3>How this data was built</h3>
+        <div class="cs" id="built"></div>
+        <div class="flow"><span class="step">Kaggle DOT data, 3M rows</span><span class="arrow">&rarr;</span><span class="step">Stratified sample</span><span class="arrow">&rarr;</span><span class="step">staging.raw_flights</span><span class="arrow">&rarr;</span><span class="step">Star schema</span><span class="arrow">&rarr;</span><span class="step">Validation</span><span class="arrow">&rarr;</span><span class="step">Marts &rarr; this page</span></div>
+        <div class="stats" id="stats"></div></div>
+    </section>
+
+    <footer id="foot"></footer>
+  </main>
 </div>
 
 <script>
+const C = { slate: "#2e3650", gold: "#f2b233", ink: "#1b1f2a", muted: "#5f6677", light: "#c9ccd8", border: "#e1e4ec", grid: "#eceef3" };
+const FONT = getComputedStyle(document.documentElement).getPropertyValue("--font").trim();
+const SEQ = ["#fbf3df", "#c9cde0", "#8089b4", "#2e3650"];               // low (gold-cream) to high (slate)
+const CAUSE_COL = { late_aircraft: "#b97a14", carrier: "#2e3650", nas: "#3f8fc4", weather: "#9a5a2a", security: "#8e94a8" };
+const CAUSES = [["late_aircraft", "Late aircraft"], ["carrier", "Carrier"], ["nas", "Air system (NAS)"], ["weather", "Weather"], ["security", "Security"]];
+const CANCELS = [["c_carrier", "Carrier", "carrier"], ["c_nas", "Air system (NAS)", "nas"], ["c_weather", "Weather", "weather"], ["c_security", "Security (incl. COVID-19 cuts)", "security"]];
+const ALL = ["flights", "cancelled", "diverted", "operated", "on_time", "arr_delay_sum", ...CAUSES.map(c => c[0]), ...CANCELS.map(c => c[0])];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const CAUSES = [["carrier","Carrier","--s1"],["late_aircraft","Late aircraft","--s2"],["nas","Air system (NAS)","--s3"],["weather","Weather","--s4"],["security","Security","--s5"]];
-const CANCELS = [["c_carrier","Carrier","--s1"],["c_nas","Air system (NAS)","--s3"],["c_weather","Weather","--s4"],["c_security","Security","--s5"]];
-const state = { year: "all", airline: "all" };
+const BENCH = 80;
+const PAGES = {
+  overview:    { title: "Airline Performance Overview", sub: "A15 = arrived within 15 minutes of schedule, among operated flights. Pick a year to compare with the prior year." },
+  punctuality: { title: "Punctuality and Timing", sub: "How on-time performance changes through the day and the week. Departure hour is scheduled local time." },
+  airlines:    { title: "Airline Scorecard", sub: "Punctuality league table in the style of industry on-time rankings, ranked by A15 on-time arrival." },
+  airports:    { title: "Airports and Network", sub: "Where the network runs well, by origin airport. The Year and Airline filters apply." },
+  disruptions: { title: "Cancellations and Disruptions", sub: "What drives cancellations, when they spiked, and where delay minutes come from." },
+  data:        { title: "Data and Validation", sub: "From the raw DOT file to this page: pipeline, row counts and the checks every build must pass." },
+};
+const state = { year: "all", airline: "all", page: "overview", search: "" };
 let D, charts = {};
 
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// ---------- helpers
 const fmtInt = n => Math.round(n).toLocaleString("en-US");
-const pct = (a, b, d = 1) => b ? (100 * a / b).toFixed(d) + "%" : "–";
+const pctf = d => x => (100 * x).toFixed(d) + "%";
 const toObjs = t => t.rows.map(r => Object.fromEntries(t.columns.map((c, i) => [c, r[i]])));
+const inYear = r => state.year === "all" || r.year == state.year;
+const inAir = r => state.airline === "all" || r.airline_code === state.airline;
+const filt = (rows, o = {}) => rows.filter(r => (o.anyYear || inYear(r)) && (o.anyAirline || inAir(r)));
+function sum(rows, keys = ALL) { const o = Object.fromEntries(keys.map(k => [k, 0])); for (const r of rows) for (const k of keys) o[k] += r[k] || 0; return o; }
+const otp = a => a.operated ? a.on_time / a.operated : NaN;
+const avgDelay = a => a.operated ? a.arr_delay_sum / a.operated : NaN;
+const cancelRate = a => a.flights ? a.cancelled / a.flights : NaN;
+const completion = a => a.flights ? 1 - a.cancelled / a.flights : NaN;
+const delay100 = a => a.operated ? 100 * CAUSES.reduce((s, [k]) => s + a[k], 0) / a.operated : NaN;
+const periodLabel = () => state.year === "all" ? "Jan 2019 to Aug 2023" : +state.year === 2023 ? "Jan to Aug 2023" : `Jan to Dec ${state.year}`;
+function shortName(n) {
+  return n.replace(/ d\/b\/a.*$/, "").replace(/ (Inc\.|Co\.|LLC)$/g, "").replace(/ (Inc\.|Co\.|LLC)$/g, "").replace(/ (Airlines|Air Lines|Airways|Airline)$/, "").trim();
+}
+// prior year, same months only (2023 ends in August)
+function prevAgg() {
+  if (state.year === "all" || +state.year <= 2019) return null;
+  const months = new Set(filt(D.cube).map(r => r.month));
+  return sum(D.cube.filter(r => r.year == +state.year - 1 && months.has(r.month) && inAir(r)));
+}
 
-function filt(rows) {
-  return rows.filter(r => (state.year === "all" || r.year == state.year) && (state.airline === "all" || r.airline_code === state.airline));
+// ---------- KPI tiles
+function deltaText(x) {
+  if (x.note != null) return x.note;
+  if (state.year === "all" || x.p == null || !isFinite(x.p) || !isFinite(x.v)) return periodLabel();
+  const d = x.kind === "rel" ? (x.v - x.p) / x.p * 100 : x.kind === "pp" ? (x.v - x.p) * 100 : x.v - x.p;
+  const unit = x.kind === "rel" ? "%" : x.kind === "pp" ? " pp" : " min";
+  const prior = +state.year === 2023 ? "Jan–Aug 2022" : String(+state.year - 1);
+  const word = x.goodUp == null || Math.abs(d) < 0.005 ? "" : ((d >= 0) === x.goodUp ? "better" : "worse");
+  return `${d >= 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(x.kind === "rel" ? 1 : 2)}${unit} vs ${prior}${word ? ` · <b>${word}</b>` : ""}`;
 }
-function sum(rows, keys) {
-  const o = Object.fromEntries(keys.map(k => [k, 0]));
-  for (const r of rows) for (const k of keys) o[k] += r[k] || 0;
-  return o;
+function tiles(id, items) {
+  document.getElementById(id).innerHTML = items.map(x =>
+    `<div class="tile"><div class="v">${isFinite(x.v) || typeof x.v === "string" ? x.f(x.v) : "–"}</div><div class="l">${x.label}</div><div class="d">${deltaText(x)}</div></div>`).join("");
 }
-const BASE = ["flights","cancelled","diverted","operated","on_time","arr_delay_sum"];
+function periodTiles(defs) {   // defs: [label, fn(agg), fmt, kind, goodUp]
+  const a = sum(filt(D.cube)), p = prevAgg();
+  return defs.map(([label, fn, f, kind, goodUp]) => ({ label, v: fn(a), p: p && fn(p), f, kind, goodUp }));
+}
 
-function axisStyle() {
-  return { axisLine: { lineStyle: { color: css("--border") } }, axisTick: { show: false },
-           axisLabel: { color: css("--text-2"), fontSize: 11 }, splitLine: { lineStyle: { color: css("--grid") } } };
-}
-function tip() {
-  return { backgroundColor: css("--surface"), borderColor: css("--border"), textStyle: { color: css("--text"), fontSize: 12 },
-           extraCssText: "box-shadow:0 4px 14px rgba(0,0,0,.12);border-radius:8px;" };
-}
-function chart(id) {
-  if (!charts[id]) charts[id] = echarts.init(document.getElementById(id), null, { renderer: "svg" });
+// ---------- chart helpers
+const AX = () => ({ axisLine: { lineStyle: { color: C.border } }, axisTick: { show: false },
+  axisLabel: { color: C.muted, fontSize: 11 }, splitLine: { lineStyle: { color: C.grid } } });
+const TIP = { backgroundColor: "#fff", borderColor: C.border, textStyle: { color: C.ink, fontSize: 12 },
+  extraCssText: "box-shadow:0 4px 14px rgba(27,31,42,.14);border-radius:8px;" };
+const LEG = { top: 0, left: 0, itemWidth: 10, itemHeight: 10, icon: "roundRect", textStyle: { color: C.muted, fontSize: 11 } };
+const benchLine = axis => ({ silent: true, symbol: "none", lineStyle: { color: C.muted, type: "dashed", width: 1 },
+  label: { formatter: "80%", color: C.muted, fontSize: 10, position: "end" }, data: [{ [axis]: BENCH }] });
+function chart(id, option) {
+  const el = document.getElementById(id);
+  if (!charts[id]) charts[id] = echarts.init(el, null, { renderer: "svg" });
+  charts[id].setOption({ textStyle: { fontFamily: FONT }, animationDuration: 400, ...option }, true);
+  charts[id].resize();
   return charts[id];
 }
+const pctAxisMin = (vals, step = 10) => Math.max(0, Math.floor((Math.min(...vals.filter(isFinite), BENCH) - 2) / step) * step);
 
-function renderKpis(cube) {
-  const cur = sum(filt(cube), BASE);
-  let prev = null;
-  if (state.year !== "all" && +state.year > 2019) {
-    // compare like with like: only the months present in the selected year (2023 ends in August)
-    const months = new Set(filt(cube).map(r => r.month));
-    prev = sum(cube.filter(r => r.year == +state.year - 1 && months.has(r.month) && (state.airline === "all" || r.airline_code === state.airline)), BASE);
-  }
-  const k = [
-    { label: "Flights", v: cur.flights, f: fmtInt, p: prev && prev.flights, kind: "rel", goodUp: null },
-    { label: "On-time arrival rate", v: cur.on_time / cur.operated, f: x => (100 * x).toFixed(1) + "%", p: prev && prev.on_time / prev.operated, kind: "pp", goodUp: true },
-    { label: "Avg arrival delay", v: cur.arr_delay_sum / cur.operated, f: x => x.toFixed(1) + " min", p: prev && prev.arr_delay_sum / prev.operated, kind: "abs", goodUp: false },
-    { label: "Cancellation rate", v: cur.cancelled / cur.flights, f: x => (100 * x).toFixed(2) + "%", p: prev && prev.cancelled / prev.flights, kind: "pp", goodUp: false },
-    { label: "Diversion rate", v: cur.diverted / cur.flights, f: x => (100 * x).toFixed(2) + "%", p: prev && prev.diverted / prev.flights, kind: "pp", goodUp: false },
-  ];
-  document.getElementById("kpis").innerHTML = k.map(x => {
-    let delta = state.year === "all" ? "All five years" : (+state.year === 2019 ? "First year in the data" : "");
-    if (x.p != null && isFinite(x.p)) {
-      const d = x.kind === "rel" ? (x.v - x.p) / x.p * 100 : x.kind === "pp" ? (x.v - x.p) * 100 : x.v - x.p;
-      const unit = x.kind === "rel" ? "%" : x.kind === "pp" ? " pp" : " min";
-      const arrow = d >= 0 ? "▲" : "▼";
-      const cls = x.goodUp == null ? "" : ((d >= 0) === x.goodUp ? (d >= 0 ? "up-good" : "down-good") : (d >= 0 ? "up-bad" : "down-bad"));
-      delta = `<span class="${cls}">${arrow} ${Math.abs(d).toFixed(x.kind === "rel" ? 1 : 2)}${unit}</span> vs ${+state.year - 1}${+state.year === 2023 ? " (Jan–Aug)" : ""}`;
-    }
-    return `<div class="card kpi"><div class="label">${x.label}</div><div class="value">${x.f(x.v)}</div><div class="delta">${delta}</div></div>`;
-  }).join("");
-}
-
-function monthSeries(cube) {
-  const rows = filt(cube), map = new Map();
-  for (const r of rows) {
-    const key = r.year * 100 + r.month;
-    const m = map.get(key) || Object.fromEntries([...BASE, ...CANCELS.map(c => c[0])].map(k => [k, 0]));
-    for (const k of Object.keys(m)) m[k] += r[k] || 0;
-    map.set(key, m);
-  }
+function monthSeries() {
+  const map = new Map();
+  for (const r of filt(D.cube)) { const k = r.year * 100 + r.month; const m = map.get(k) || sum([]); for (const f of ALL) m[f] += r[f] || 0; map.set(k, m); }
   const keys = [...map.keys()].sort((a, b) => a - b);
   const label = k => state.year === "all" ? `${MONTHS[k % 100 - 1]} ${String(Math.floor(k / 100)).slice(2)}` : MONTHS[k % 100 - 1];
-  return { labels: keys.map(label), vals: keys.map(k => map.get(k)) };
+  return { keys, labels: keys.map(label), vals: keys.map(k => map.get(k)) };
 }
 
-function renderTrends(cube) {
-  const { labels, vals } = monthSeries(cube);
-  chart("c-volume").setOption({
-    grid: { left: 48, right: 12, top: 12, bottom: 28 }, tooltip: { ...tip(), trigger: "axis", axisPointer: { type: "shadow" },
-      valueFormatter: v => fmtInt(v) + " flights" },
-    xAxis: { type: "category", data: labels, ...axisStyle(), splitLine: { show: false } },
-    yAxis: { type: "value", ...axisStyle(), axisLine: { show: false } },
-    series: [{ name: "Flights", type: "bar", data: vals.map(v => v.flights), barMaxWidth: 18,
-      itemStyle: { color: css("--s1"), borderRadius: [4, 4, 0, 0] } }]
-  }, true);
-  chart("c-ontime").setOption({
-    grid: { left: 44, right: 12, top: 12, bottom: 28 }, tooltip: { ...tip(), trigger: "axis",
-      formatter: p => `${p[0].axisValue}<br><b>${p[0].value.toFixed(1)}%</b> on time<br>${fmtInt(vals[p[0].dataIndex].operated)} operated flights` },
-    xAxis: { type: "category", data: labels, boundaryGap: false, ...axisStyle(), splitLine: { show: false } },
-    yAxis: { type: "value", min: v => Math.max(0, Math.floor(v.min / 5) * 5), max: 100, ...axisStyle(), axisLine: { show: false },
-      axisLabel: { ...axisStyle().axisLabel, formatter: "{value}%" } },
-    series: [{ name: "On-time rate", type: "line", data: vals.map(v => v.operated ? 100 * v.on_time / v.operated : null),
-      showSymbol: labels.length <= 12, symbolSize: 8, lineStyle: { width: 2, color: css("--s1") }, itemStyle: { color: css("--s1") },
-      areaStyle: { color: css("--s1"), opacity: 0.08 } }]
-  }, true);
-  chart("c-cancel").setOption({
-    grid: { left: 40, right: 12, top: 34, bottom: 28 }, legend: { top: 0, left: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: css("--text-2"), fontSize: 11 } },
-    tooltip: { ...tip(), trigger: "axis", axisPointer: { type: "shadow" } },
-    xAxis: { type: "category", data: labels, ...axisStyle(), splitLine: { show: false } },
-    yAxis: { type: "value", minInterval: 1, ...axisStyle(), axisLine: { show: false } },
-    series: CANCELS.map(([k, name, col]) => ({ name, type: "bar", stack: "c", data: vals.map(v => v[k]), barMaxWidth: 18,
-      itemStyle: { color: css(col), borderColor: css("--surface"), borderWidth: 1 } }))
-  }, true);
+// ---------- 1 Overview
+function renderOverview() {
+  tiles("k-overview", periodTiles([
+    ["Flights (sample)", a => a.flights, fmtInt, "rel", null],
+    ["A15 on-time arrival", otp, pctf(1), "pp", true],
+    ["Avg arrival delay (min)", avgDelay, x => x.toFixed(1), "abs", false],
+    ["Cancellation rate", cancelRate, pctf(2), "pp", false],
+    ["Delay minutes per 100 flights", delay100, fmtInt, "rel", false],
+  ]));
+  const { labels, vals } = monthSeries();
+  const rate = vals.map(v => v.operated ? +(100 * v.on_time / v.operated).toFixed(1) : null);
+  chart("c-trend", {
+    grid: [{ left: 56, right: 34, top: 30, height: "34%" }, { left: 56, right: 34, top: "54%", bottom: 28 }],
+    axisPointer: { link: [{ xAxisIndex: "all" }] },
+    legend: { ...LEG, data: ["A15 on-time", "Operated flights", "Cancelled flights"] },
+    tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "line", lineStyle: { color: C.light } },
+      formatter: ps => { const i = ps[0].dataIndex, v = vals[i];
+        return `<b>${labels[i]}</b><br>A15 on-time: <b>${rate[i] == null ? "–" : rate[i].toFixed(1) + "%"}</b><br>Operated: ${fmtInt(v.operated)}<br>Cancelled: ${fmtInt(v.cancelled)}`; } },
+    xAxis: [{ type: "category", data: labels, gridIndex: 0, ...AX(), axisLabel: { show: false }, splitLine: { show: false } },
+            { type: "category", data: labels, gridIndex: 1, ...AX(), splitLine: { show: false } }],
+    yAxis: [{ type: "value", gridIndex: 0, min: pctAxisMin(rate), max: 100, splitNumber: 3, ...AX(), axisLine: { show: false }, axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+            { type: "value", gridIndex: 1, splitNumber: 3, ...AX(), axisLine: { show: false } }],
+    series: [
+      { name: "A15 on-time", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: rate, showSymbol: labels.length <= 12, symbolSize: 7,
+        lineStyle: { width: 3, color: C.gold }, itemStyle: { color: C.gold }, markLine: benchLine("yAxis") },
+      { name: "Operated flights", type: "bar", stack: "f", xAxisIndex: 1, yAxisIndex: 1, data: vals.map(v => v.operated), barMaxWidth: 22, itemStyle: { color: C.slate } },
+      { name: "Cancelled flights", type: "bar", stack: "f", xAxisIndex: 1, yAxisIndex: 1, data: vals.map(v => v.cancelled), barMaxWidth: 22, itemStyle: { color: C.light, borderRadius: [3, 3, 0, 0] } },
+    ],
+  });
+  const a = sum(filt(D.cube));
+  const parts = CAUSES.map(([k, n]) => ({ n, v: a.operated ? 100 * a[k] / a.operated : 0 })).sort((x, y) => y.v - x.v);
+  let run = 0; const base = [], val = [];
+  for (const x of parts) { base.push(run); val.push(x.v); run += x.v; }
+  base.push(0); val.push(run);
+  const cats = [...parts.map(x => x.n), "Total"];
+  chart("c-waterfall", {
+    grid: { left: 48, right: 16, top: 26, bottom: 28 },
+    tooltip: { ...TIP, trigger: "item", formatter: p => `<b>${cats[p.dataIndex]}</b><br>${fmtInt(p.value)} delay minutes per 100 flights` },
+    xAxis: { type: "category", data: cats, ...AX(), splitLine: { show: false }, axisLabel: { color: C.ink, fontSize: 11 } },
+    yAxis: { type: "value", ...AX(), axisLine: { show: false } },
+    series: [
+      { type: "bar", stack: "w", data: base, itemStyle: { color: "transparent" }, emphasis: { disabled: true }, tooltip: { show: false }, silent: true },
+      { type: "bar", stack: "w", barWidth: "56%", data: val.map((v, i) => ({ value: v, itemStyle: { color: i === parts.length ? C.gold : C.slate, borderRadius: 3 } })),
+        label: { show: true, position: "top", color: C.ink, fontWeight: 600, fontSize: 12, formatter: p => fmtInt(p.value) } },
+    ],
+  });
 }
 
-function renderAirlines(cube) {
-  const rows = cube.filter(r => state.year === "all" || r.year == state.year);
-  const by = new Map();
-  for (const r of rows) { const m = by.get(r.airline_code) || { flights: 0, operated: 0, on_time: 0 };
-    m.flights += r.flights; m.operated += r.operated; m.on_time += r.on_time; by.set(r.airline_code, m); }
-  const names = Object.fromEntries(toObjs(D.airlines).map(a => [a.airline_code, shortName(a.airline_name)]));
-  const list = [...by.entries()].filter(([, m]) => m.operated >= 50).map(([c, m]) => ({ c, name: names[c] || c, rate: 100 * m.on_time / m.operated, ...m }))
-    .sort((a, b) => a.rate - b.rate);
-  const c = chart("c-airlines");
-  c.setOption({
-    grid: { left: 150, right: 44, top: 4, bottom: 20 }, tooltip: { ...tip(), trigger: "item",
-      formatter: p => { const x = list[p.dataIndex]; return `<b>${x.name}</b><br>${x.rate.toFixed(1)}% on time<br>${fmtInt(x.flights)} flights`; } },
-    xAxis: { type: "value", min: v => Math.max(0, Math.floor(v.min / 10) * 10), max: 100, ...axisStyle(), axisLabel: { ...axisStyle().axisLabel, formatter: "{value}%" } },
-    yAxis: { type: "category", data: list.map(x => x.name), ...axisStyle(), axisLabel: { color: css("--text"), fontSize: 11 } },
-    series: [{ type: "bar", barWidth: "62%", data: list.map(x => ({ value: +x.rate.toFixed(1),
-      itemStyle: { color: state.airline === "all" || state.airline === x.c ? css("--s1") : css("--grid"), borderRadius: [0, 4, 4, 0] } })),
-      label: { show: true, position: "right", color: css("--text-2"), fontSize: 11, formatter: p => p.value.toFixed(1) } }]
-  }, true);
-  c.off("click"); c.on("click", p => { const code = list[p.dataIndex].c; setFilter("airline", state.airline === code ? "all" : code); });
+// ---------- 2 Punctuality
+function hourAgg() {
+  const byHour = new Map(), byDow = new Map(), cell = new Map();
+  const add = (m, k, r) => { const x = m.get(k) || { o: 0, t: 0 }; x.o += r.operated || 0; x.t += r.on_time || 0; m.set(k, x); };
+  for (const r of filt(D.hours)) { if (r.sched_dep_hour == null) continue; add(byHour, r.sched_dep_hour, r); add(byDow, r.iso_dow, r); add(cell, `${r.iso_dow}-${r.sched_dep_hour}`, r); }
+  return { byHour, byDow, cell };
 }
-
-function renderCauses(cube) {
-  const rows = cube.filter(r => state.airline === "all" || r.airline_code === state.airline);
-  const years = [...new Set(rows.map(r => r.year))].sort();
-  const tot = years.map(y => sum(rows.filter(r => r.year === y), CAUSES.map(c => c[0])));
-  const share = tot.map(t => { const s = CAUSES.reduce((a, [k]) => a + t[k], 0) || 1; return Object.fromEntries(CAUSES.map(([k]) => [k, 100 * t[k] / s])); });
-  chart("c-causes").setOption({
-    grid: { left: 44, right: 12, top: 34, bottom: 24 }, legend: { top: 0, left: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: css("--text-2"), fontSize: 11 } },
-    tooltip: { ...tip(), trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => v.toFixed(1) + "%" },
-    xAxis: { type: "category", data: years.map(y => (state.year != "all" && y == state.year) ? `${y} ●` : String(y)), ...axisStyle(), splitLine: { show: false } },
-    yAxis: { type: "value", max: 100, ...axisStyle(), axisLine: { show: false }, axisLabel: { ...axisStyle().axisLabel, formatter: "{value}%" } },
-    series: CAUSES.map(([k, name, col], i) => ({ name, type: "bar", stack: "s", barWidth: "52%", data: share.map(s => +s[k].toFixed(2)),
-      itemStyle: { color: css(col), borderColor: css("--surface"), borderWidth: 2 },
-      label: { show: i < 3, color: "#fff", fontSize: 11, fontWeight: 600, formatter: p => p.value >= 8 ? p.value.toFixed(0) + "%" : "" } }))
-  }, true);
-}
-
-function renderHeat(hours) {
-  const rows = filt(hours), cell = new Map();
-  for (const r of rows) { if (r.sched_dep_hour == null) continue; const k = `${r.iso_dow}-${r.sched_dep_hour}`;
-    const m = cell.get(k) || { o: 0, t: 0 }; m.o += r.operated; m.t += r.on_time; cell.set(k, m); }
+function renderPunctuality() {
+  const { byHour, byDow, cell } = hourAgg();
+  const band = (lo, hi) => { let o = 0, t = 0; for (const [h, x] of byHour) if (h >= lo && h <= hi) { o += x.o; t += x.t; } return o ? t / o : NaN; };
+  const morning = band(5, 11), evening = band(17, 23);
+  tiles("k-punct", [
+    ...periodTiles([["A15 on-time arrival", otp, pctf(1), "pp", true], ["Avg arrival delay (min)", avgDelay, x => x.toFixed(1), "abs", false]]),
+    { label: "On time, departures 05–11", v: morning, f: pctf(1), note: "Morning, scheduled local time" },
+    { label: "On time, departures 17–23", v: evening, f: pctf(1), note: "Evening, scheduled local time" },
+    { label: "Morning-to-evening drop", v: (morning - evening) * 100, f: x => x.toFixed(1) + " pp", note: "Percentage points lost through the day" },
+  ]);
   const hrs = [...Array(19).keys()].map(h => h + 5);
   const data = [];
   for (let d = 1; d <= 7; d++) for (const h of hrs) { const m = cell.get(`${d}-${h}`); if (m && m.o >= 15) data.push([hrs.indexOf(h), d - 1, +(100 * m.t / m.o).toFixed(1), m.o]); }
-  const vals = data.map(x => x[2]);
-  chart("c-heat").setOption({
-    grid: { left: 40, right: 12, top: 8, bottom: 52 }, tooltip: { ...tip(), formatter: p => `${DAYS[p.value[1]]}, ${hrs[p.value[0]]}:00<br><b>${p.value[2]}%</b> on time<br>${fmtInt(p.value[3])} flights` },
-    xAxis: { type: "category", data: hrs.map(h => h + ":00"), ...axisStyle(), splitLine: { show: false } },
-    yAxis: { type: "category", data: DAYS, inverse: true, ...axisStyle(), splitLine: { show: false } },
-    visualMap: { dimension: 2, min: Math.floor(Math.min(...vals, 100)), max: Math.ceil(Math.max(...vals, 0)), orient: "horizontal", left: "center", bottom: 0, itemHeight: 140, itemWidth: 10,
-      text: ["Higher", "Lower"], textStyle: { color: css("--text-2"), fontSize: 11 }, inRange: { color: [css("--seq-lo"), css("--seq-hi")] }, calculable: false },
-    series: [{ type: "heatmap", data, itemStyle: { borderColor: css("--surface"), borderWidth: 2, borderRadius: 3 } }]
-  }, true);
+  const v = data.map(x => x[2]), lo = Math.floor(Math.min(...v, 100)), hi = Math.ceil(Math.max(...v, 0));
+  const wide = document.getElementById("c-heat").clientWidth > 760;
+  chart("c-heat", {
+    grid: { left: 44, right: 12, top: 6, bottom: 52 },
+    tooltip: { ...TIP, formatter: p => `${DAYS[p.value[1]]}, ${String(hrs[p.value[0]]).padStart(2, "0")}:00<br><b>${p.value[2]}%</b> on time<br>${fmtInt(p.value[3])} operated flights` },
+    xAxis: { type: "category", data: hrs.map(h => String(h).padStart(2, "0")), ...AX(), splitLine: { show: false }, axisLine: { show: false } },
+    yAxis: { type: "category", data: DAYS, inverse: true, ...AX(), splitLine: { show: false }, axisLine: { show: false } },
+    visualMap: { dimension: 2, min: lo, max: Math.max(hi, lo + 1), orient: "horizontal", left: "center", bottom: 0, itemHeight: 160, itemWidth: 10,
+      text: ["More punctual", "Less punctual"], textStyle: { color: C.muted, fontSize: 11 }, inRange: { color: SEQ }, calculable: false },
+    series: [{ type: "heatmap", itemStyle: { borderColor: "#fff", borderWidth: 2, borderRadius: 4 },
+      data: data.map(x => ({ value: x, label: { color: (x[2] - lo) / Math.max(1, hi - lo) > 0.55 ? "#fff" : C.ink } })),
+      label: { show: wide, fontSize: 10, formatter: p => p.value[2].toFixed(0) } }],
+  });
+  const hourList = [...byHour.entries()].filter(([h, x]) => h >= 5 && x.o >= 30).sort((a, b) => a[0] - b[0]).map(([h, x]) => ({ h, r: 100 * x.t / x.o, o: x.o }));
+  const worstH = Math.min(...hourList.map(x => x.r));
+  chart("c-hour", {
+    grid: { left: 44, right: 34, top: 18, bottom: 26 },
+    tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const x = hourList[ps[0].dataIndex]; return `${String(x.h).padStart(2, "0")}:00<br><b>${x.r.toFixed(1)}%</b> on time<br>${fmtInt(x.o)} operated flights`; } },
+    xAxis: { type: "category", data: hourList.map(x => String(x.h).padStart(2, "0")), ...AX(), splitLine: { show: false } },
+    yAxis: { type: "value", min: pctAxisMin(hourList.map(x => x.r)), max: 100, ...AX(), axisLine: { show: false }, axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+    series: [{ type: "bar", barWidth: "62%", data: hourList.map(x => ({ value: +x.r.toFixed(1), itemStyle: { color: x.r === worstH ? C.gold : C.slate, borderRadius: [3, 3, 0, 0] } })),
+      label: { show: hourList.length <= 24, position: "top", fontSize: 9, color: C.muted, formatter: p => p.value.toFixed(0) }, markLine: benchLine("yAxis") }],
+  });
+  const dowList = [...byDow.entries()].sort((a, b) => a[0] - b[0]).map(([d, x]) => ({ d, r: x.o ? 100 * x.t / x.o : NaN, o: x.o }));
+  const worstD = Math.min(...dowList.map(x => x.r));
+  chart("c-dow", {
+    grid: { left: 44, right: 34, top: 18, bottom: 26 },
+    tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const x = dowList[ps[0].dataIndex]; return `${DAYS[x.d - 1]}<br><b>${x.r.toFixed(1)}%</b> on time<br>${fmtInt(x.o)} operated flights`; } },
+    xAxis: { type: "category", data: dowList.map(x => DAYS[x.d - 1]), ...AX(), splitLine: { show: false } },
+    yAxis: { type: "value", min: pctAxisMin(dowList.map(x => x.r)), max: 100, ...AX(), axisLine: { show: false }, axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+    series: [{ type: "bar", barWidth: "56%", data: dowList.map(x => ({ value: +x.r.toFixed(1), itemStyle: { color: x.r === worstD ? C.gold : C.slate, borderRadius: [3, 3, 0, 0] } })),
+      label: { show: true, position: "top", fontSize: 11, color: C.ink, formatter: p => p.value.toFixed(1) }, markLine: benchLine("yAxis") }],
+  });
 }
 
-function renderAirports(airports) {
+// ---------- 3 Airlines
+function airlineList() {
   const by = new Map();
-  for (const r of filt(airports)) { const m = by.get(r.origin) || { city: r.city, flights: 0, operated: 0, on_time: 0, cancelled: 0, dep: 0 };
-    m.flights += r.flights; m.operated += r.operated; m.on_time += r.on_time; m.cancelled += r.cancelled; m.dep += r.dep_delay_sum || 0; by.set(r.origin, m); }
-  const top = [...by.entries()].sort((a, b) => b[1].flights - a[1].flights).slice(0, 12);
-  const max = top.length ? top[0][1].flights : 1;
-  document.getElementById("t-airports").innerHTML = `<table><thead><tr><th>Airport</th><th>City</th><th>Flights</th><th class="num">On time</th><th class="num">Avg dep. delay</th><th class="num">Cancelled</th></tr></thead><tbody>` +
-    top.map(([code, m]) => `<tr><td><b>${code}</b></td><td>${m.city}</td><td><span class="bar" style="width:${Math.max(4, 90 * m.flights / max)}px"></span>${fmtInt(m.flights)}</td>` +
-      `<td class="num">${pct(m.on_time, m.operated)}</td><td class="num">${m.operated ? (m.dep / m.operated).toFixed(1) : "–"} min</td><td class="num">${pct(m.cancelled, m.flights)}</td></tr>`).join("") + `</tbody></table>`;
+  for (const r of D.cube.filter(inYear)) { const m = by.get(r.airline_code) || sum([]); for (const f of ALL) m[f] += r[f] || 0; by.set(r.airline_code, m); }
+  const net = sum([...by.values()]);
+  const list = [...by.entries()].filter(([, a]) => a.operated >= 50).map(([c, a]) => ({ c, name: D.names[c] || c, a, otp: otp(a) }))
+    .sort((x, y) => y.otp - x.otp);
+  return { list, net };
+}
+function renderAirlines() {
+  const { list, net } = airlineList();
+  const netOtp = otp(net);
+  document.getElementById("t-league").innerHTML = `<table><thead><tr><th class="num">#</th><th>Airline</th><th class="num">Flights</th><th>A15 on-time</th><th>Status</th><th class="num">vs network</th><th class="num">Completion</th><th class="num">Delay min/100</th></tr></thead><tbody>` +
+    list.map((x, i) => {
+      const gap = (x.otp - netOtp) * 100, on = x.otp * 100 >= BENCH;
+      return `<tr class="click${state.airline === x.c ? " sel" : ""}" data-code="${x.c}" tabindex="0"><td class="num">${i + 1}</td><td><b>${x.name}</b></td><td class="num">${fmtInt(x.a.flights)}</td>` +
+        `<td><span class="dbar" style="width:${Math.max(4, (x.otp * 100 - 50) * 2.2)}px"></span>${(x.otp * 100).toFixed(1)}%</td>` +
+        `<td><span class="pill ${on ? "on" : "below"}">${on ? "ON TARGET" : "BELOW TARGET"}</span></td>` +
+        `<td class="num">${gap >= 0 ? "+" : "−"}${Math.abs(gap).toFixed(1)} pp</td><td class="num">${(completion(x.a) * 100).toFixed(2)}%</td><td class="num">${fmtInt(delay100(x.a))}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+  const tb = document.querySelector("#t-league tbody");
+  const pick = e => { const tr = e.target.closest("tr[data-code]"); if (tr) setFilter("airline", state.airline === tr.dataset.code ? "all" : tr.dataset.code); };
+  tb.onclick = pick; tb.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } };
+
+  const maxF = Math.max(...list.map(x => x.a.flights));
+  const xs = list.map(x => completion(x.a) * 100), ys = list.map(x => x.otp * 100);
+  const c = chart("c-quadrant", {
+    grid: { left: 46, right: 30, top: 14, bottom: 40 },
+    tooltip: { ...TIP, formatter: p => { const x = list[p.dataIndex]; return `<b>${x.name}</b><br>A15 on-time: ${(x.otp * 100).toFixed(1)}%<br>Completion: ${(completion(x.a) * 100).toFixed(2)}%<br>${fmtInt(x.a.flights)} flights`; } },
+    xAxis: { type: "value", name: "Completion factor", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: C.muted, fontSize: 11 },
+      min: Math.floor(Math.min(...xs) * 2) / 2, max: 100, ...AX(), axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+    yAxis: { type: "value", min: pctAxisMin(ys, 5), max: Math.min(100, Math.ceil(Math.max(...ys) / 5) * 5), ...AX(), axisLine: { show: false }, axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+    series: [{ type: "scatter", data: list.map((x, i) => ({ value: [xs[i], ys[i]],
+        symbolSize: 6 + 26 * Math.sqrt(x.a.flights / maxF),
+        itemStyle: { color: state.airline === x.c ? C.gold : C.slate, opacity: state.airline === "all" || state.airline === x.c ? 0.9 : 0.35, borderColor: "#fff", borderWidth: 1 } })),
+      label: { show: true, position: "right", fontSize: 10, color: C.muted, formatter: p => list[p.dataIndex].c },
+      labelLayout: { hideOverlap: true }, markLine: benchLine("yAxis") }],
+  });
+  c.off("click"); c.on("click", p => { const code = list[p.dataIndex].c; setFilter("airline", state.airline === code ? "all" : code); });
 }
 
-function renderQuality(q) {
-  document.getElementById("stats").innerHTML = [
-    [q.staged_rows, "rows staged"], [q.duplicates_removed, "duplicates removed"], [q.fact_rows, "fact rows"],
-    [q.airlines, "airlines"], [q.airports, "airports"], [q.dates, "calendar days"]
-  ].map(([v, l]) => `<div><b>${fmtInt(v)}</b><span>${l}</span></div>`).join("");
+// ---------- 4 Airports
+function airportList() {
+  const by = new Map();
+  for (const r of filt(D.airports)) {
+    const m = by.get(r.origin) || { code: r.origin, city: r.city, flights: 0, operated: 0, on_time: 0, cancelled: 0, dep: 0 };
+    m.flights += r.flights || 0; m.operated += r.operated || 0; m.on_time += r.on_time || 0; m.cancelled += r.cancelled || 0; m.dep += r.dep_delay_sum || 0;
+    by.set(r.origin, m);
+  }
+  return [...by.values()].sort((a, b) => b.flights - a.flights);
+}
+const cityShort = c => (c || "").split(",")[0].split("/")[0];
+function renderAirports() {
+  const list = airportList();
+  const total = list.reduce((s, x) => s + x.flights, 0), op = list.reduce((s, x) => s + x.operated, 0), dep = list.reduce((s, x) => s + x.dep, 0);
+  const eligible = list.filter(x => x.operated >= 50), below = eligible.filter(x => 100 * x.on_time / x.operated < BENCH);
+  tiles("k-airports", [
+    { label: "Origin airports", v: list.length, f: fmtInt, note: periodLabel() },
+    { label: "Busiest airport", v: list[0] ? list[0].code : "–", f: x => x, note: list[0] ? `${cityShort(list[0].city)} · ${fmtInt(list[0].flights)} departures` : "" },
+    { label: "Top 10 share of departures", v: total ? list.slice(0, 10).reduce((s, x) => s + x.flights, 0) / total : NaN, f: pctf(1), note: "Network concentration" },
+    { label: "Airports below 80% A15", v: below.length, f: fmtInt, note: `of ${fmtInt(eligible.length)} with 50+ departures` },
+    { label: "Avg departure delay (min)", v: op ? dep / op : NaN, f: x => x.toFixed(1), note: "Early departures count as negative" },
+  ]);
+  const top = list.slice(0, 15).map(x => ({ ...x, r: x.operated ? 100 * x.on_time / x.operated : NaN })).sort((a, b) => a.r - b.r);
+  chart("c-airports", {
+    grid: { left: 118, right: 44, top: 8, bottom: 24 },
+    tooltip: { ...TIP, trigger: "item", formatter: p => { const x = top[p.dataIndex]; return `<b>${x.code}</b> ${x.city}<br>${x.r.toFixed(1)}% on time<br>${fmtInt(x.flights)} departures`; } },
+    xAxis: { type: "value", min: pctAxisMin(top.map(x => x.r)), max: 100, ...AX(), axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+    yAxis: { type: "category", data: top.map(x => `${x.code}  ${cityShort(x.city)}`), ...AX(), axisLabel: { color: C.ink, fontSize: 11, width: 110, overflow: "truncate" } },
+    series: [{ type: "bar", barWidth: "64%", data: top.map(x => ({ value: +x.r.toFixed(1), itemStyle: { color: x.r < BENCH ? C.gold : C.slate, borderRadius: [0, 3, 3, 0] } })),
+      label: { show: true, position: "right", color: C.ink, fontSize: 11, formatter: p => p.value.toFixed(1) }, markLine: benchLine("xAxis") }],
+  });
+  const q = state.search.trim().toLowerCase();
+  const rows = (q ? list.filter(x => x.code.toLowerCase().includes(q) || (x.city || "").toLowerCase().includes(q)) : list).slice(0, 40);
+  const max = list.length ? list[0].flights : 1;
+  document.getElementById("t-airports").innerHTML = rows.length ? `<table><thead><tr><th>Airport</th><th>Departures</th><th class="num">A15</th><th class="num">Cancelled</th></tr></thead><tbody>` +
+    rows.map(x => `<tr><td class="ap"><b>${x.code}</b> <span class="city" title="${x.city}">${x.city}</span></td><td><span class="dbar" style="width:${Math.max(3, 70 * x.flights / max)}px"></span>${fmtInt(x.flights)}</td>` +
+      `<td class="num">${x.operated ? (100 * x.on_time / x.operated).toFixed(1) + "%" : "–"}</td><td class="num">${x.flights ? (100 * x.cancelled / x.flights).toFixed(1) + "%" : "–"}</td></tr>`).join("") + `</tbody></table>`
+    : `<p class="cs">No airport matches “${q.replace(/[<>&"]/g, "")}”.</p>`;
+}
+
+// ---------- 5 Disruptions
+function renderDisruptions() {
+  const { labels, vals } = monthSeries();
+  let wi = -1; vals.forEach((v, i) => { if (wi < 0 || v.cancelled > vals[wi].cancelled) wi = i; });
+  const a = sum(filt(D.cube));
+  tiles("k-disrupt", [
+    ...periodTiles([["Cancelled flights", x => x.cancelled, fmtInt, "rel", false], ["Completion factor", completion, pctf(2), "pp", true],
+                    ["Diverted flights", x => x.diverted, fmtInt, "rel", false]]),
+    { label: "Weather share of cancellations", v: a.cancelled ? (a.c_weather || 0) / a.cancelled : NaN, f: pctf(1), note: periodLabel() },
+    { label: "Worst month for cancellations", v: wi >= 0 ? (state.year === "all" ? labels[wi].replace(" ", " 20") : `${labels[wi]} ${state.year}`) : "–", f: x => x,
+      note: wi >= 0 ? `${fmtInt(vals[wi].cancelled)} cancelled (${(100 * vals[wi].cancelled / vals[wi].flights).toFixed(1)}%)` : "" },
+  ]);
+  chart("c-cancel", {
+    grid: { left: 48, right: 12, top: 34, bottom: 28 }, legend: LEG,
+    tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "shadow" } },
+    xAxis: { type: "category", data: labels, ...AX(), splitLine: { show: false } },
+    yAxis: { type: "value", minInterval: 1, ...AX(), axisLine: { show: false } },
+    series: CANCELS.map(([k, name, col]) => ({ name, type: "bar", stack: "c", data: vals.map(v => v[k]), barMaxWidth: 22,
+      itemStyle: { color: CAUSE_COL[col], borderColor: "#fff", borderWidth: 1 } })),
+  });
+  const { list } = airlineList();
+  const al = list.map(x => ({ ...x, rate: x.a.flights ? 100 * x.a.cancelled / x.a.flights : 0 })).sort((p, q) => p.rate - q.rate);
+  const ca = chart("c-cancel-air", {
+    grid: { left: 130, right: 46, top: 34, bottom: 20 }, legend: LEG,
+    tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const x = al[ps[0].dataIndex];
+      return `<b>${x.name}</b><br>Cancellation rate: <b>${x.rate.toFixed(2)}%</b><br>` + ps.map(p => `${p.marker}${p.seriesName}: ${p.value.toFixed(2)}%`).join("<br>"); } },
+    xAxis: { type: "value", ...AX(), axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+    yAxis: { type: "category", data: al.map(x => x.name), ...AX(), axisLabel: { color: C.ink, fontSize: 11, width: 120, overflow: "truncate" } },
+    series: CANCELS.map(([k, name, col], i) => ({ name, type: "bar", stack: "a", barWidth: "62%", itemStyle: { color: CAUSE_COL[col] },
+      data: al.map(x => ({ value: x.a.flights ? 100 * (x.a[k] || 0) / x.a.flights : 0,
+        itemStyle: { color: CAUSE_COL[col], opacity: state.airline === "all" || state.airline === x.c ? 1 : 0.3, borderColor: "#fff", borderWidth: 1 } })),
+      label: i === CANCELS.length - 1 ? { show: true, position: "right", color: C.muted, fontSize: 10, formatter: p => al[p.dataIndex].rate.toFixed(1) + "%" } : undefined })),
+  });
+  ca.off("click"); ca.on("click", p => { const code = al[p.dataIndex].c; setFilter("airline", state.airline === code ? "all" : code); });
+
+  const rows = D.cube.filter(inAir);
+  const years = [...new Set(rows.map(r => r.year))].sort();
+  const share = years.map(y => { const t = sum(rows.filter(r => r.year === y), CAUSES.map(c => c[0])); const s = CAUSES.reduce((acc, [k]) => acc + t[k], 0) || 1;
+    return Object.fromEntries(CAUSES.map(([k]) => [k, 100 * t[k] / s])); });
+  chart("c-causes", {
+    grid: { left: 44, right: 12, top: 34, bottom: 24 }, legend: LEG,
+    tooltip: { ...TIP, trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => v.toFixed(1) + "%" },
+    xAxis: { type: "category", data: years.map(y => state.year != "all" && y == state.year ? `${y} ●` : String(y)), ...AX(), splitLine: { show: false } },
+    yAxis: { type: "value", max: 100, ...AX(), axisLine: { show: false }, axisLabel: { ...AX().axisLabel, formatter: "{value}%" } },
+    series: CAUSES.map(([k, name], i) => ({ name, type: "bar", stack: "s", barWidth: "52%", data: share.map(s => +s[k].toFixed(2)),
+      itemStyle: { color: CAUSE_COL[k], borderColor: "#fff", borderWidth: 2 },
+      label: { show: i < 4, color: "#fff", fontSize: 11, fontWeight: 600, formatter: p => p.value >= 8 ? p.value.toFixed(0) + "%" : "" } })),
+  });
+}
+
+// ---------- 6 Data & checks
+function renderData() {
+  const q = D.quality;
+  document.getElementById("stats").innerHTML = [[q.staged_rows, "rows staged"], [q.duplicates_removed, "duplicates removed"], [q.fact_rows, "fact rows"],
+    [q.airlines, "airlines"], [q.airports, "airports"], [q.dates, "calendar days"]].map(([v, l]) => `<div><b>${fmtInt(v)}</b><span>${l}</span></div>`).join("");
   const passed = q.checks.filter(c => c.passed).length;
-  document.getElementById("checks").innerHTML = `<li><b>${passed} of ${q.checks.length} validation checks passed</b></li>` +
-    q.checks.map(c => `<li><span class="${c.passed ? "ok" : "fail"}">${c.passed ? "✓" : "✗"}</span><span>${c.name}${c.detail ? ` <span class="detail">(${c.detail})</span>` : ""}</span></li>`).join("");
+  document.getElementById("checks").innerHTML = `<li><span class="pill ${passed === q.checks.length ? "on" : "below"}">${passed} OF ${q.checks.length} PASSED</span></li>` +
+    q.checks.map(c => `<li><span class="pill ${c.passed ? "on" : "below"}">${c.passed ? "PASS" : "FAIL"}</span><span>${c.name}${c.detail ? ` <span class="detail">(${c.detail})</span>` : ""}</span></li>`).join("");
+  document.getElementById("built").textContent = `Built ${q.built_at} from ${q.source} in ${q.seconds}s. Filters do not apply to this page.`;
 }
 
-function shortName(n) {
-  return n.replace(/ d\/b\/a.*$/, "").replace(/ (Inc\.|Co\.|LLC)$/g, "").replace(/ (Inc\.|Co\.|LLC)$/g, "")
-          .replace(/ (Airlines|Air Lines|Airways|Airline)$/, "").trim();
-}
-
-function setFilter(k, v) { state[k] = v; document.getElementById(k === "year" ? "f-year" : "f-airline").value = v; render(); }
-
+// ---------- routing and filters
+const RENDER = { overview: renderOverview, punctuality: renderPunctuality, airlines: renderAirlines, airports: renderAirports, disruptions: renderDisruptions, data: renderData };
 function render() {
-  const cube = D.cubeObjs;
-  renderKpis(cube); renderTrends(cube); renderAirlines(cube); renderCauses(cube); renderHeat(D.hourObjs); renderAirports(D.airportObjs);
+  const none = !filt(D.cube).some(r => r.flights > 0);
+  document.getElementById("empty").hidden = !none || state.page === "data";
+  RENDER[state.page]();
 }
+function showPage(page) {
+  if (!PAGES[page]) page = "overview";
+  state.page = page;
+  document.querySelectorAll(".page").forEach(s => s.hidden = s.dataset.page !== page);
+  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.getElementById("title").textContent = PAGES[page].title;
+  document.getElementById("subtitle").textContent = PAGES[page].sub;
+  document.title = `${PAGES[page].title} · Airline Ops`;
+  window.scrollTo(0, 0);
+  render();
+}
+function setFilter(k, v) { state[k] = v; document.getElementById(k === "year" ? "f-year" : "f-airline").value = v; render(); }
 
 async function init() {
   D = await (await fetch("data/dashboard.json")).json();
-  D.cubeObjs = toObjs(D.cube); D.hourObjs = toObjs(D.hours); D.airportObjs = toObjs(D.airports);
-  const q = D.quality;
-  document.getElementById("scope").innerHTML = `${fmtInt(q.fact_rows)} flights from a stratified sample of the U.S. DOT on-time data &middot; star-schema warehouse &middot; built ${q.built_at.slice(0, 10)} &middot; <a href="https://github.com/soaer01/airline-flight-analytics-warehouse">source on GitHub</a>`;
-  const years = [...new Set(D.cubeObjs.map(r => r.year))].sort();
-  document.getElementById("f-year").innerHTML = `<option value="all">All years</option>` + years.map(y => `<option>${y}</option>`).join("");
-  document.getElementById("f-airline").innerHTML = `<option value="all">All airlines</option>` + toObjs(D.airlines).map(a => `<option value="${a.airline_code}">${a.airline_name}</option>`).join("");
+  D.cube = toObjs(D.cube); D.hours = toObjs(D.hours); D.airports = toObjs(D.airports);
+  const airlines = toObjs(D.airlines);
+  D.names = Object.fromEntries(airlines.map(a => [a.airline_code, shortName(a.airline_name)]));
+  const years = [...new Set(D.cube.map(r => r.year))].sort();
+  document.getElementById("f-year").innerHTML = `<option value="all">All</option>` + years.map(y => `<option>${y}</option>`).join("");
+  document.getElementById("f-airline").innerHTML = `<option value="all">All</option>` +
+    airlines.sort((a, b) => D.names[a.airline_code].localeCompare(D.names[b.airline_code])).map(a => `<option value="${a.airline_code}">${D.names[a.airline_code]}</option>`).join("");
   document.getElementById("f-year").onchange = e => setFilter("year", e.target.value);
   document.getElementById("f-airline").onchange = e => setFilter("airline", e.target.value);
-  document.getElementById("f-reset").onclick = () => { state.year = "all"; state.airline = "all"; document.getElementById("f-year").value = "all"; document.getElementById("f-airline").value = "all"; render(); };
-  const themeBtn = document.getElementById("f-theme");
-  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  const syncBtn = () => themeBtn.textContent = isDark() ? "Light" : "Dark";
-  themeBtn.onclick = () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; syncBtn(); render(); };
-  syncBtn();
+  document.getElementById("f-reset").onclick = () => { state.year = "all"; state.airline = "all"; state.search = "";
+    document.getElementById("f-year").value = "all"; document.getElementById("f-airline").value = "all"; document.getElementById("s-airport").value = ""; render(); };
+  document.getElementById("s-airport").oninput = e => { state.search = e.target.value; renderAirports(); };
+  const q = D.quality;
+  document.getElementById("side-scope").textContent = `U.S. DOT sample, ${fmtInt(q.fact_rows)} flights, Jan 2019 to Aug 2023.`;
+  document.getElementById("foot").textContent = `Source: U.S. DOT Bureau of Transportation Statistics on-time data via Kaggle (January 2019 to August 2023), sampled by airline, year and month. On time (A15) = arrived within 15 minutes of schedule; rates use flights that operated. Star-schema warehouse built ${q.built_at.slice(0, 10)}.`;
   const params = new URLSearchParams(location.search);
-  if (params.get("theme")) { document.documentElement.dataset.theme = params.get("theme"); syncBtn(); }
-  if (params.get("year")) setFilter("year", params.get("year")); else render();
-  renderQuality(q);
-  document.getElementById("foot").textContent = `Source: U.S. DOT Bureau of Transportation Statistics on-time data via Kaggle (January 2019 to August 2023), sampled by airline, year and month. On time = arrived within 15 minutes of schedule; rates use flights that operated. Built by ${q.source} → DuckDB star schema in ${q.seconds}s.`;
-  window.addEventListener("resize", () => Object.values(charts).forEach(c => c.resize()));
+  if (params.get("year")) { state.year = params.get("year"); document.getElementById("f-year").value = state.year; }
+  if (params.get("airline")) { state.airline = params.get("airline"); document.getElementById("f-airline").value = state.airline; }
+  window.addEventListener("hashchange", () => showPage(location.hash.slice(1)));
+  let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { Object.values(charts).forEach(c => c.resize()); if (state.page === "punctuality") renderPunctuality(); }, 150); });
+  showPage(location.hash.slice(1) || "overview");
 }
 init();
 </script>
