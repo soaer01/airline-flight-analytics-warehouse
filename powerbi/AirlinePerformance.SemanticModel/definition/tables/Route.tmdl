@@ -1,0 +1,62 @@
+table Route
+	lineageTag: a17d8402-453a-5eee-a6b3-1f619d3be000
+
+	column 'Route Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2ba4f91f-49db-54ef-a62a-1f910e3f5df8
+		summarizeBy: none
+		sourceColumn: route_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Origin Code'
+		dataType: string
+		lineageTag: b15b0f26-f5b9-5b4a-8c13-303eb5fd0295
+		summarizeBy: none
+		sourceColumn: origin_code
+
+		annotation SummarizationSetBy = User
+
+	column 'Dest Code'
+		dataType: string
+		lineageTag: 0392c59a-4a5c-5bfb-9af6-e71b3d720a1d
+		summarizeBy: none
+		sourceColumn: dest_code
+
+		annotation SummarizationSetBy = User
+
+	column Route
+		dataType: string
+		lineageTag: fd9d1bff-20c7-5274-9d64-e7126e2fcb11
+		summarizeBy: none
+		sourceColumn: route
+
+		annotation SummarizationSetBy = User
+
+	column 'Distance (mi)'
+		dataType: double
+		formatString: #,0
+		lineageTag: e9ec734d-485d-55bc-9cb5-0088d8bc2f79
+		summarizeBy: none
+		sourceColumn: distance_miles
+
+		annotation SummarizationSetBy = User
+
+	column 'Distance Band'
+		dataType: string
+		lineageTag: 0d0b493a-dfb9-5036-bbab-8beaa68237e2
+		summarizeBy: none
+		sourceColumn: distance_band
+
+		annotation SummarizationSetBy = User
+
+	partition Route = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_route.parquet"))
+				in
+				    Source
+

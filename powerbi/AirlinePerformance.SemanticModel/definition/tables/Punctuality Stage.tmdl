@@ -1,0 +1,26 @@
+table 'Punctuality Stage'
+	lineageTag: c5c195e8-9da9-5081-a9ac-27e63bac2a28
+
+	column Stage
+		dataType: string
+		lineageTag: 8a1319b0-b082-5b21-bf26-745258cd9b2b
+		summarizeBy: none
+		sourceColumn: [Stage]
+		sortByColumn: Sort
+
+		annotation SummarizationSetBy = User
+
+	column Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 74ad48be-7c13-5afd-975a-4febe66607bd
+		summarizeBy: none
+		sourceColumn: [Sort]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Punctuality Stage' = calculated
+		mode: import
+		source = DATATABLE("Stage", STRING, "Sort", INTEGER, {{"Scheduled", 1}, {"Operated", 2}, {"D15 departed", 3}, {"A15 arrived", 4}, {"A0 arrived", 5}})
+

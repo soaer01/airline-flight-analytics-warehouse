@@ -1,0 +1,25 @@
+relationship 2db75894-2bb6-5f67-b205-f5c60cca58a2
+	fromColumn: Flights.'Date Key'
+	toColumn: Dates.'Date Key'
+
+relationship 37b3364a-5e09-50a7-8170-9bff252788dd
+	fromColumn: Flights.'Airline Key'
+	toColumn: Airline.'Airline Key'
+
+relationship 6162823e-4900-52b7-83ad-9f8ce1635e5d
+	fromColumn: Flights.'Origin Airport Key'
+	toColumn: Airport.'Airport Key'
+
+relationship e71c33df-ecb5-5529-ab2b-8c7b928e06b2
+	isActive: false
+	fromColumn: Flights.'Dest Airport Key'
+	toColumn: Airport.'Airport Key'
+
+relationship 5e39d952-7637-5251-93dd-0d43e9441421
+	fromColumn: Flights.'Cancellation Reason Key'
+	toColumn: 'Cancellation Reason'.'Cancellation Reason Key'
+
+relationship 7297c0a7-be91-53d9-8072-0295010c5f9a
+	fromColumn: Flights.'Route Key'
+	toColumn: Route.'Route Key'
+

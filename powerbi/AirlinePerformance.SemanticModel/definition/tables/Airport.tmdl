@@ -1,0 +1,83 @@
+table Airport
+	lineageTag: af950b67-67c4-5ed3-a8b9-9d5abdd8b2d9
+
+	column 'Airport Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 14ec1f74-632b-50cd-bfb1-1ec3b6ac659c
+		summarizeBy: none
+		sourceColumn: airport_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Airport Code'
+		dataType: string
+		lineageTag: 8baf5c4f-1d85-536e-bc81-18da41ee960c
+		summarizeBy: none
+		sourceColumn: airport_code
+
+		annotation SummarizationSetBy = User
+
+	column City
+		dataType: string
+		lineageTag: 8ca07742-0389-5179-9ca8-e56a91745ed0
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = User
+
+	column 'Airport Name'
+		dataType: string
+		lineageTag: 8177c595-2032-595c-9f12-00fa8f5f2be1
+		summarizeBy: none
+		sourceColumn: airport_name
+
+		annotation SummarizationSetBy = User
+
+	column State
+		dataType: string
+		lineageTag: 92154968-3f49-5333-996d-b8d995b54de5
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	column Latitude
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 0b826fbc-a0d6-5405-a04b-8bb21db536f1
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = User
+
+	column Longitude
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 56c61ce2-49a7-57a3-b18f-cd9880834f15
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = User
+
+	column 'Elevation (ft)'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6eabf029-0da3-5c11-b4e9-b60c6afbbb1d
+		summarizeBy: none
+		sourceColumn: elevation_ft
+
+		annotation SummarizationSetBy = User
+
+	partition Airport = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_airport.parquet"))
+				in
+				    Source
+

@@ -1,0 +1,26 @@
+table 'Delay Cause'
+	lineageTag: 359d9e6e-79b8-5fc7-aa71-2e74c0c4ce96
+
+	column Cause
+		dataType: string
+		lineageTag: 0b15d309-7f2c-5fcf-b9a0-8f0a1de29fd4
+		summarizeBy: none
+		sourceColumn: [Cause]
+		sortByColumn: 'Cause Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Cause Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 062741ee-a959-5896-8453-a284f8b28d9c
+		summarizeBy: none
+		sourceColumn: [Cause Sort]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Delay Cause' = calculated
+		mode: import
+		source = DATATABLE("Cause", STRING, "Cause Sort", INTEGER, {{"Late aircraft", 1}, {"Carrier", 2}, {"National Air System", 3}, {"Weather", 4}, {"Security", 5}})
+

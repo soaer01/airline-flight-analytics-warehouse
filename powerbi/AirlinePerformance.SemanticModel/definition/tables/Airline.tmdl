@@ -1,0 +1,46 @@
+table Airline
+	lineageTag: c5d79e0b-27e1-5248-b9d1-d158abd89ab1
+
+	column 'Airline Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33c6d8a3-e269-5886-b51e-5052d246d365
+		summarizeBy: none
+		sourceColumn: airline_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Airline Code'
+		dataType: string
+		lineageTag: 2953abb6-210d-5c51-8cee-7a27d782aa90
+		summarizeBy: none
+		sourceColumn: airline_code
+
+		annotation SummarizationSetBy = User
+
+	column Airline
+		dataType: string
+		lineageTag: 58078757-8ac4-51cf-bbf3-b953879748cd
+		summarizeBy: none
+		sourceColumn: airline_short
+
+		annotation SummarizationSetBy = User
+
+	column 'Airline Name'
+		dataType: string
+		lineageTag: 9a5ba548-6e3e-5131-984d-243cf2605e39
+		summarizeBy: none
+		sourceColumn: airline_name
+
+		annotation SummarizationSetBy = User
+
+	partition Airline = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_airline.parquet")),
+				    Short = Table.AddColumn(Source, "airline_short", each let n0 = if Text.Contains([airline_name], " d/b/a") then Text.BeforeDelimiter([airline_name], " d/b/a") else [airline_name], cut = (s as text, xs as list) => List.Accumulate(xs, s, (a, x) => if Text.EndsWith(a, x) then Text.Start(a, Text.Length(a) - Text.Length(x)) else a), n1 = cut(n0, {" Inc.", " Co.", " LLC"}), n2 = cut(n1, {" Airlines", " Air Lines", " Airways", " Airline"}) in Text.Trim(n2), type text)
+				in
+				    Short
+

@@ -1,0 +1,1096 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "flights.ontime_arrival_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "On-Time Arrival %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "A15 on-time arrival": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "A15 arrivals (DOT)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "A15 on-time": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "On-time arrival": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "A15": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "A15 of departing flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.cancelled_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Cancelled Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cancelled flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Cancelled": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.total_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Total Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Flights (sample)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Departures": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Departures (sample)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.flights_vs_py": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Flights vs PY"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs prior year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.ontime_vs_py": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "On-Time vs PY"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs prior year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.avg_arrival_delay": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Avg Arrival Delay"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avg arrival delay (min)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Avg arr. delay": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.arrival_delay_vs_py": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Arrival Delay vs PY"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs prior year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.cancellation_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Cancellation %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Cancellation rate": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Cancelled": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Cancel rate": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.cancellation_vs_py": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Cancellation vs PY"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs prior year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.diversion_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Diversion %"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "flights.diversion_vs_py": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Diversion vs PY"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "flights.avg_departure_delay": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Avg Departure Delay"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Avg dep. delay (min)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Avg departure delay (min)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.ontime__min_50_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "On-Time % (min 50 flights)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "On-time %": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "A15 on-time": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.delay_min_per_100_flights_by_cause": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Delay Min per 100 Flights by Cause"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Delay minutes per 100 flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.band_share_within_15": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Band Share Within 15"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Within 15 minutes": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.band_share_late": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Band Share Late"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "More than 15 minutes late": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.stage_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Stage Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.d15__min_50_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "D15 % (min 50 flights)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "flights.d0_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "D0 %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "D0 departures": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.d15_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "D15 %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "D15 departures": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.a0_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "A0 %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "A0 arrivals": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.completion_factor": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Completion Factor"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Completion factor": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Completion": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.minutes_recovered_en_route": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Minutes Recovered En Route"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Min recovered en route": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.map_longitude": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Map Longitude"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Longitude": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.map_latitude": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Map Latitude"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Latitude": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.ontime_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "On-Time Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "On time (A15)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.late_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Late Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Late (>15 min)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.diverted_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Diverted Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Diverted": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Diverted flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.ontime_rank": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "On-Time Rank"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Rank": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.ontime_vs_network": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "On-Time vs Network"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs network": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.delay_min_per_100_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Delay Min per 100 Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Delay minutes per 100 flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Delay min/100": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.carriercaused_share": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Carrier-Caused Share"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "flights.weather_share_of_cancellations": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Weather Share of Cancellations"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weather share of cancellations": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.worst_day_cancellations": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Worst Day Cancellations"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Most cancellations on one day": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.main_cancellation_reason": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Main Cancellation Reason"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Main reason": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.arrivals": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Arrivals"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Arrivals (sample)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.airport_title": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Airport Title"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Airport": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "route.distance_mi": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Route",
+			          "ConceptualProperty": "Distance (mi)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Miles": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "route.dest_code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Route",
+			          "ConceptualProperty": "Dest Code"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "To": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "dates.date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Dates",
+			          "ConceptualProperty": "Date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Date": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.d15__busy_hours": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "D15 % (busy hours)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "flights.a15__busy_hours": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "A15 % (busy hours)"
+			        }
+			      },
+			      "State": "Generated"
+			    },
+			    "flights.delay_min_per_100_vs_py": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Delay Min per 100 vs PY"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "vs prior year": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.operated_flights": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Operated Flights"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Operated flights": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.selected_punctuality": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "Selected Punctuality"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Selected measure": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "flights.a15_status": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Flights",
+			          "ConceptualProperty": "A15 Status"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Status (80%)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "airport.airport_code": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Airport",
+			          "ConceptualProperty": "Airport Code"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Airport": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

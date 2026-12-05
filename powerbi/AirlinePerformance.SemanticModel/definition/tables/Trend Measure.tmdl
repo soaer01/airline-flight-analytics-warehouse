@@ -1,0 +1,26 @@
+table 'Trend Measure'
+	lineageTag: 3d1cde54-15f4-51e4-acee-db5794f0048e
+
+	column Measure
+		dataType: string
+		lineageTag: 97e49d64-d60c-5287-88eb-ec293c818de1
+		summarizeBy: none
+		sourceColumn: [Measure]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 81c418ca-a2f8-51e9-8286-b713fca66367
+		summarizeBy: none
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Trend Measure' = calculated
+		mode: import
+		source = DATATABLE("Measure", STRING, "Order", INTEGER, {{"A15 on-time", 1}, {"D15 on-time", 2}, {"D0 on-time", 3}, {"Completion factor", 4}})
+

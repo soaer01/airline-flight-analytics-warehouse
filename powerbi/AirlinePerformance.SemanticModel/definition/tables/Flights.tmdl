@@ -1,0 +1,646 @@
+table Flights
+	lineageTag: b1147229-14e2-5bcc-b46a-8a16485c576d
+
+	measure 'Total Flights' = COUNTROWS(Flights)
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: b2dbfd7d-3e1a-5deb-a728-6f56c4b88c2d
+
+	measure 'Cancelled Flights' = CALCULATE(COUNTROWS(Flights), Flights[Cancelled] = TRUE())
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 10b2302d-401d-5ca6-a649-09558ac12300
+
+	measure 'Diverted Flights' = CALCULATE(COUNTROWS(Flights), Flights[Diverted] = TRUE())
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 5914cdab-52e1-5faa-b65b-5d53a991aa60
+
+	measure 'Operated Flights' = CALCULATE(COUNTROWS(Flights), Flights[Cancelled] = FALSE(), Flights[Diverted] = FALSE())
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 9e0608e5-fb9d-5da2-a1be-9cf90e723b03
+
+	measure 'On-Time Flights' = CALCULATE([Operated Flights], Flights[Arrival Delay] <= 15)
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 6cd5f0fc-c39c-5674-b12f-10e3c3c320bf
+
+	measure 'On-Time Arrival %' =
+			-- U.S. DOT definition: arrived within 15 minutes of schedule, among flights that operated
+			DIVIDE([On-Time Flights], [Operated Flights])
+		formatString: 0.0%
+		displayFolder: Rates
+		lineageTag: e5547ee5-ee00-52a6-8764-dac4f44e65d1
+
+	measure 'On-Time % (min 50 flights)' =
+			-- blank where fewer than 50 flights operated, so tiny samples do not stretch the heatmap scale
+			IF([Operated Flights] >= 50, [On-Time Arrival %])
+		formatString: 0.0%
+		displayFolder: Rates
+		lineageTag: 98233b26-cfe1-5409-9506-45615f40ec3b
+
+	measure 'Avg Arrival Delay' = CALCULATE(AVERAGE(Flights[Arrival Delay]), Flights[Cancelled] = FALSE(), Flights[Diverted] = FALSE())
+		formatString: 0.0
+		displayFolder: Rates
+		lineageTag: 4d6e07d7-7e76-586e-90a7-6875fa69163f
+
+	measure 'Avg Departure Delay' = CALCULATE(AVERAGE(Flights[Departure Delay]), Flights[Cancelled] = FALSE(), Flights[Diverted] = FALSE())
+		formatString: 0.0
+		displayFolder: Rates
+		lineageTag: 52a3e58e-8127-5eff-b113-ab6c2fb5bb9b
+
+	measure 'Cancellation %' = DIVIDE([Cancelled Flights], [Total Flights])
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: ae142480-89a5-5d0a-b73a-31cd77e6403e
+
+	measure 'Diversion %' = DIVIDE([Diverted Flights], [Total Flights])
+		formatString: 0.00%
+		displayFolder: Rates
+		lineageTag: bae4a306-7f71-5764-8c41-2981d155155a
+
+	measure 'Late aircraft' = SUM(Flights[Late Aircraft Delay Min])
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: ebe7a715-ee42-534f-9954-ad4f7b6d2766
+
+	measure Carrier = SUM(Flights[Carrier Delay Min])
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: 7f4e81d8-4581-5970-969a-3278581addd1
+
+	measure 'National Air System' = SUM(Flights[NAS Delay Min])
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: d6c758a2-ffa2-5591-980f-305eb807db2d
+
+	measure Weather = SUM(Flights[Weather Delay Min])
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: 3ebb7792-a275-5965-a745-926e940ed11e
+
+	measure Security = SUM(Flights[Security Delay Min])
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: 726f7799-f990-5bd3-8682-29b11039b60b
+
+	measure 'Late Flights' = [Operated Flights] - [On-Time Flights]
+		formatString: #,0
+		displayFolder: Punctuality
+		lineageTag: 02266617-94ce-5354-9af7-110e13f30476
+
+	measure 'D0 %' =
+			-- departed on or before schedule, among operated flights
+			DIVIDE(CALCULATE([Operated Flights], Flights[Departure Delay] <= 0), [Operated Flights])
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: 0ea20175-1612-570d-b1f2-dae80e458d99
+
+	measure 'D15 %' =
+			-- departed within 15 minutes of schedule
+			DIVIDE(CALCULATE([Operated Flights], Flights[Departure Delay] <= 15), [Operated Flights])
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: 715845ba-5907-535f-9bb6-4d552bd3a7cb
+
+	measure 'A0 %' =
+			-- arrived on or before schedule
+			DIVIDE(CALCULATE([Operated Flights], Flights[Arrival Delay] <= 0), [Operated Flights])
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: 858cc45f-b1a6-58b5-8c03-27747cb273b6
+
+	measure 'Completion Factor' =
+			-- share of scheduled flights not cancelled
+			1 - [Cancellation %]
+		formatString: 0.00%
+		displayFolder: Punctuality
+		lineageTag: 9585e12e-c1f5-5dd5-bd5b-06d5ea613ccf
+
+	measure 'Minutes Recovered En Route' =
+			-- average departure delay minus arrival delay: schedule buffer and en-route catch-up
+			CALCULATE(AVERAGEX(Flights, Flights[Departure Delay] - Flights[Arrival Delay]), Flights[Cancelled] = FALSE(), Flights[Diverted] = FALSE())
+		formatString: 0.0
+		displayFolder: Punctuality
+		lineageTag: d15a936e-fee1-5429-b5b9-abcb3189a8e9
+
+	measure 'Block Time Variance' =
+			-- actual minus scheduled gate-to-gate time, minutes
+			CALCULATE(AVERAGEX(Flights, Flights[Actual Block Min] - Flights[Sched Block Min]), Flights[Cancelled] = FALSE(), Flights[Diverted] = FALSE())
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Punctuality
+		lineageTag: 6052edc0-05dd-5639-9115-d7228d66ab9f
+
+	measure 'Attributed Delay Minutes' = [Late aircraft] + [Carrier] + [National Air System] + [Weather] + [Security]
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: d969e14a-420a-59ca-9cbe-6ab411a3b165
+
+	measure 'Delay Min per 100 Flights' =
+			-- attributed delay minutes (reported for flights 15+ minutes late) per 100 operated flights
+			DIVIDE([Attributed Delay Minutes], [Operated Flights]) * 100
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: c40f254f-c5cd-53ca-9b08-2fbd7fcb715d
+
+	measure 'Carrier-Caused Share' = DIVIDE([Carrier], [Attributed Delay Minutes])
+		formatString: 0.0%
+		displayFolder: Delay causes
+		lineageTag: 48407b3e-0352-5a96-84f1-46bcfe784547
+
+	measure 'Delay Min per 100 Flights by Cause' =
+			VAR c = SELECTEDVALUE('Delay Cause'[Cause])
+			VAR m = SWITCH(c, "Late aircraft", [Late aircraft], "Carrier", [Carrier], "National Air System", [National Air System],
+			               "Weather", [Weather], "Security", [Security])
+			RETURN DIVIDE(m, [Operated Flights]) * 100
+		formatString: #,0
+		displayFolder: Delay causes
+		lineageTag: e61e5713-f4e8-5549-8977-d627ef5c8aa6
+
+	measure 'Network On-Time %' = CALCULATE([On-Time Arrival %], REMOVEFILTERS(Airline))
+		formatString: 0.0%
+		displayFolder: Scorecard
+		lineageTag: a5ce6ec8-a6b5-52a3-9476-f68b453e95ec
+
+	measure 'On-Time vs Network' = ([On-Time Arrival %] - [Network On-Time %]) * 100
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Scorecard
+		lineageTag: 9877d0ac-e576-5a44-b07c-1c09ed23c71f
+
+	measure 'On-Time Rank' = IF(HASONEVALUE(Airline[Airline]), RANKX(ALLSELECTED(Airline[Airline]), [On-Time Arrival %], , DESC, Dense))
+		formatString: 0
+		displayFolder: Scorecard
+		lineageTag: c70238e2-6ebe-5e07-92e6-f595b799d4a9
+
+	measure 'Share of Flights' = DIVIDE([Total Flights], CALCULATE([Total Flights], REMOVEFILTERS(Airline)))
+		formatString: 0.0%
+		displayFolder: Scorecard
+		lineageTag: e6ea7cc3-66a0-53d7-8e90-b6958434a217
+
+	measure 'Band Share Within 15' =
+			-- share of operated flights whose arrival delay falls in the selected band (on-time bands)
+			VAR lo = SELECTEDVALUE('Delay Band'[Lower]) VAR hi = SELECTEDVALUE('Delay Band'[Upper])
+			RETURN IF(SELECTEDVALUE('Delay Band'[Status]) = "On time",
+			    DIVIDE(CALCULATE([Operated Flights], Flights[Arrival Delay] >= lo, Flights[Arrival Delay] < hi), [Operated Flights]))
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: de08151b-26c7-5174-a239-47df690163fa
+
+	measure 'Band Share Late' =
+			VAR lo = SELECTEDVALUE('Delay Band'[Lower]) VAR hi = SELECTEDVALUE('Delay Band'[Upper])
+			RETURN IF(SELECTEDVALUE('Delay Band'[Status]) = "Late",
+			    DIVIDE(CALCULATE([Operated Flights], Flights[Arrival Delay] >= lo, Flights[Arrival Delay] < hi), [Operated Flights]))
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: d0ee3876-658e-527a-8082-e2a16e8b9f9c
+
+	measure 'Stage Flights' =
+			VAR s = SELECTEDVALUE('Punctuality Stage'[Sort])
+			RETURN SWITCH(s,
+			    1, [Total Flights],
+			    2, [Operated Flights],
+			    3, CALCULATE([Operated Flights], Flights[Departure Delay] <= 15),
+			    4, [On-Time Flights],
+			    5, CALCULATE([Operated Flights], Flights[Arrival Delay] <= 0))
+		formatString: #,0
+		displayFolder: Punctuality
+		lineageTag: 8d1579d0-ab41-560c-a99c-a482cf277dd7
+
+	measure 'D15 % (busy hours)' =
+			-- hours with at least 1% of the operated flights in the current filter
+			IF([Operated Flights] >= 0.01 * CALCULATE([Operated Flights], REMOVEFILTERS(Flights[Sched Dep Hour])), [D15 %])
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: 895dda4c-6edf-5a2d-8cf0-c50186e87378
+
+	measure 'A15 % (busy hours)' = IF([Operated Flights] >= 0.01 * CALCULATE([Operated Flights], REMOVEFILTERS(Flights[Sched Dep Hour])), [On-Time Arrival %])
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: 39ca15b7-1047-56b8-bf18-10e62dc1a503
+
+	measure Arrivals = CALCULATE([Total Flights], USERELATIONSHIP(Flights[Dest Airport Key], Airport[Airport Key]))
+		formatString: #,0
+		displayFolder: Network
+		lineageTag: 973923ff-ac9e-598c-9eb2-5ef188f51a9d
+
+	measure 'Map Latitude' =
+			-- contiguous U.S. only, so the scatter-chart map keeps its shape
+			VAR lat = AVERAGE(Airport[Latitude]) VAR lon = AVERAGE(Airport[Longitude])
+			RETURN IF(lat >= 24 && lat <= 50 && lon >= -125 && lon <= -66, lat)
+		formatString: 0.00
+		displayFolder: Network
+		lineageTag: e270a60f-65f4-5f4b-8f04-b1db0a83c2a4
+
+	measure 'Map Longitude' =
+			VAR lat = AVERAGE(Airport[Latitude]) VAR lon = AVERAGE(Airport[Longitude])
+			RETURN IF(lat >= 24 && lat <= 50 && lon >= -125 && lon <= -66, lon)
+		formatString: 0.00
+		displayFolder: Network
+		lineageTag: 2e5f64f5-cfc7-59e7-b046-7ecf9f12c83f
+
+	measure 'Airport Title' =
+			IF(HASONEVALUE(Airport[Airport Code]),
+			    SELECTEDVALUE(Airport[Airport Code]) & "  " & SELECTEDVALUE(Airport[Airport Name]) & ", " & SELECTEDVALUE(Airport[City]),
+			    "Right-click an airport on another page and choose Drill through > Airport detail")
+		formatString: General
+		displayFolder: Network
+		lineageTag: bb50aa2e-351a-505d-8ef2-9e1fb4559531
+
+	measure 'Weather Share of Cancellations' = DIVIDE(CALCULATE([Cancelled Flights], 'Cancellation Reason'[Code] = "B"), [Cancelled Flights])
+		formatString: 0.0%
+		displayFolder: Disruption
+		lineageTag: b369150a-eb00-5db5-80c3-f0a89885ed4b
+
+	measure 'Worst Day Cancellations' = MAXX(VALUES(Dates[Date]), [Cancelled Flights])
+		formatString: #,0
+		displayFolder: Disruption
+		lineageTag: 75c23d99-5292-533b-9a9e-48a18d2c87e6
+
+	measure 'Main Cancellation Reason' =
+			IF([Cancelled Flights] > 0,
+			    VAR t = ADDCOLUMNS(VALUES('Cancellation Reason'[Reason]), "@n", [Cancelled Flights])
+			    RETURN MAXX(TOPN(1, t, [@n], DESC), 'Cancellation Reason'[Reason]))
+		formatString: General
+		displayFolder: Disruption
+		lineageTag: 40c42439-5bdb-5c36-98b2-0b18c6988a08
+
+	measure 'Total Flights PY' = CALCULATE([Total Flights], SAMEPERIODLASTYEAR(Dates[Date]))
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: 73c725d9-51c7-54f8-9b7d-b5029eac0229
+
+	measure 'On-Time Arrival % PY' = CALCULATE([On-Time Arrival %], SAMEPERIODLASTYEAR(Dates[Date]))
+		formatString: 0.0%
+		displayFolder: Prior year
+		lineageTag: 799dd16e-9ef4-5a16-bf18-442eb766dd07
+
+	measure 'Avg Arrival Delay PY' = CALCULATE([Avg Arrival Delay], SAMEPERIODLASTYEAR(Dates[Date]))
+		formatString: 0.0
+		displayFolder: Prior year
+		lineageTag: 981202dc-f6e2-5b3f-a10d-ed1ab88733d9
+
+	measure 'Cancellation % PY' = CALCULATE([Cancellation %], SAMEPERIODLASTYEAR(Dates[Date]))
+		formatString: 0.00%
+		displayFolder: Prior year
+		lineageTag: 54c307f4-c543-5abe-bffd-9f5760b93483
+
+	measure 'Diversion % PY' = CALCULATE([Diversion %], SAMEPERIODLASTYEAR(Dates[Date]))
+		formatString: 0.00%
+		displayFolder: Prior year
+		lineageTag: a3380565-d607-55b3-972f-5f67d6883b9f
+
+	measure 'Flights vs PY' =
+			VAR yr = SELECTEDVALUE(Dates[Year])
+			VAR cur = [Total Flights]
+			VAR py = [Total Flights PY]
+			RETURN
+			    IF(
+			        ISBLANK(yr), "Jan 2019 to Aug 2023",
+			        IF(
+			            ISBLANK(py), "No prior year in the data",
+			            FORMAT(DIVIDE(cur - py, py), "+0.0%;-0.0%;0.0%") & " vs " & (yr - 1) & IF(yr = 2023, " (Jan-Aug)", "")
+			        )
+			    )
+		formatString: General
+		displayFolder: Prior year
+		lineageTag: c5b3220f-e0b0-58a0-858d-259c61c85c60
+
+	measure 'On-Time vs PY' =
+			VAR yr = SELECTEDVALUE(Dates[Year])
+			VAR cur = [On-Time Arrival %]
+			VAR py = [On-Time Arrival % PY]
+			RETURN
+			    IF(
+			        ISBLANK(yr), "Jan 2019 to Aug 2023",
+			        IF(
+			            ISBLANK(py), "No prior year in the data",
+			            FORMAT((cur - py) * 100, "+0.0;-0.0;0.0") & " pts" & " vs " & (yr - 1) & IF(yr = 2023, " (Jan-Aug)", "")
+			        )
+			    )
+		formatString: General
+		displayFolder: Prior year
+		lineageTag: 5a6b98c6-4b7c-56ea-8d20-e33aa102d9b0
+
+	measure 'Arrival Delay vs PY' =
+			VAR yr = SELECTEDVALUE(Dates[Year])
+			VAR cur = [Avg Arrival Delay]
+			VAR py = [Avg Arrival Delay PY]
+			RETURN
+			    IF(
+			        ISBLANK(yr), "Jan 2019 to Aug 2023",
+			        IF(
+			            ISBLANK(py), "No prior year in the data",
+			            FORMAT(cur - py, "+0.0;-0.0;0.0") & " min" & " vs " & (yr - 1) & IF(yr = 2023, " (Jan-Aug)", "")
+			        )
+			    )
+		formatString: General
+		displayFolder: Prior year
+		lineageTag: 66aa9196-2d97-55f1-81f5-8a4c42766698
+
+	measure 'Cancellation vs PY' =
+			VAR yr = SELECTEDVALUE(Dates[Year])
+			VAR cur = [Cancellation %]
+			VAR py = [Cancellation % PY]
+			RETURN
+			    IF(
+			        ISBLANK(yr), "Jan 2019 to Aug 2023",
+			        IF(
+			            ISBLANK(py), "No prior year in the data",
+			            FORMAT((cur - py) * 100, "+0.00;-0.00;0.00") & " pts" & " vs " & (yr - 1) & IF(yr = 2023, " (Jan-Aug)", "")
+			        )
+			    )
+		formatString: General
+		displayFolder: Prior year
+		lineageTag: 3db746ca-e1c1-5a3a-afef-de69b66daac6
+
+	measure 'Diversion vs PY' =
+			VAR yr = SELECTEDVALUE(Dates[Year])
+			VAR cur = [Diversion %]
+			VAR py = [Diversion % PY]
+			RETURN
+			    IF(
+			        ISBLANK(yr), "Jan 2019 to Aug 2023",
+			        IF(
+			            ISBLANK(py), "No prior year in the data",
+			            FORMAT((cur - py) * 100, "+0.00;-0.00;0.00") & " pts" & " vs " & (yr - 1) & IF(yr = 2023, " (Jan-Aug)", "")
+			        )
+			    )
+		formatString: General
+		displayFolder: Prior year
+		lineageTag: e9290a3c-12bb-5a73-84fb-642adee208d8
+
+	measure 'Selected Punctuality' =
+			-- the measure picked in the Overview selector (A15 when nothing is picked)
+			VAR m = SELECTEDVALUE('Trend Measure'[Measure], "A15 on-time")
+			RETURN SWITCH(m,
+			    "A15 on-time", [On-Time Arrival %],
+			    "A0 on-time", [A0 %],
+			    "D15 on-time", [D15 %],
+			    "D0 on-time", [D0 %],
+			    "Completion factor", [Completion Factor],
+			    "Cancellation rate", [Cancellation %])
+		formatString: 0.0%
+		displayFolder: Overview
+		lineageTag: 1f4bbac9-08fd-54a1-9709-3ef36c2aaba3
+
+	measure 'Delay Min per 100 Flights PY' = CALCULATE([Delay Min per 100 Flights], SAMEPERIODLASTYEAR(Dates[Date]))
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: 408ffa80-e80b-54ba-9e49-83e8de755acb
+
+	measure 'Delay Min per 100 vs PY' =
+			VAR yr = SELECTEDVALUE(Dates[Year])
+			VAR cur = [Delay Min per 100 Flights]
+			VAR py = [Delay Min per 100 Flights PY]
+			RETURN
+			    IF(
+			        ISBLANK(yr), "Jan 2019 to Aug 2023",
+			        IF(
+			            ISBLANK(py), "No prior year in the data",
+			            FORMAT(DIVIDE(cur - py, py), "+0.0%;-0.0%;0.0%") & " vs " & (yr - 1) & IF(yr = 2023, " (Jan-Aug)", "")
+			        )
+			    )
+		formatString: General
+		displayFolder: Prior year
+		lineageTag: 81d03c1e-aa3b-532c-b706-976c12204b75
+
+	measure 'A15 Benchmark' = 0.80
+		formatString: 0%
+		displayFolder: Scorecard
+		lineageTag: 7c9f7267-3788-5217-9bde-cbcc9112070e
+
+	measure 'A15 Status' = IF(NOT ISBLANK([On-Time Arrival %]), IF([On-Time Arrival %] >= [A15 Benchmark], "ON TARGET", "BELOW TARGET"))
+		formatString: General
+		displayFolder: Scorecard
+		lineageTag: 18c71622-b3d9-5732-a2b0-8f64e3d81268
+
+	measure 'A15 Status Fill' = IF(NOT ISBLANK([On-Time Arrival %]), IF([On-Time Arrival %] >= [A15 Benchmark], "#E3E7F4", "#FCEBC7"))
+		formatString: General
+		displayFolder: Scorecard
+		lineageTag: 03121167-13c2-5440-abff-1e7bfaa867ae
+
+	measure 'A15 Status Font' = IF(NOT ISBLANK([On-Time Arrival %]), IF([On-Time Arrival %] >= [A15 Benchmark], "#2E3650", "#8A5A00"))
+		formatString: General
+		displayFolder: Scorecard
+		lineageTag: e5cb8528-9148-5524-b4fc-b21d543ffe4b
+
+	column 'Flight Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ba9a793c-b44c-5555-a1a8-ae864124123c
+		summarizeBy: none
+		sourceColumn: fact_flight_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8301c6b5-54eb-5a78-86a5-125cc8a43d86
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Airline Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ddf0714f-e761-5a33-b533-1314078c899c
+		summarizeBy: none
+		sourceColumn: airline_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Origin Airport Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b7a141d3-cfed-5d46-b631-fe54078e8324
+		summarizeBy: none
+		sourceColumn: origin_airport_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Dest Airport Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 98b3215c-5d79-5598-8b0f-205eb8757a3c
+		summarizeBy: none
+		sourceColumn: dest_airport_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Cancellation Reason Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f18fbcb7-93fa-5817-b2be-fd7d80ca8439
+		summarizeBy: none
+		sourceColumn: cancellation_reason_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Flight Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: deaa4fcd-658d-5b2c-952a-fd1686c92b59
+		summarizeBy: none
+		sourceColumn: flight_number
+
+		annotation SummarizationSetBy = User
+
+	column 'Sched Dep Hour'
+		dataType: int64
+		formatString: 0
+		lineageTag: ac3cc1c4-08af-5b66-854e-a872130d2dd8
+		summarizeBy: none
+		sourceColumn: sched_dep_hour
+
+		annotation SummarizationSetBy = User
+
+	column 'Departure Delay'
+		dataType: double
+		formatString: 0
+		lineageTag: a3da9373-0dac-5dea-9184-819e7dc4f506
+		summarizeBy: sum
+		sourceColumn: dep_delay_minutes
+
+		annotation SummarizationSetBy = User
+
+	column 'Arrival Delay'
+		dataType: double
+		formatString: 0
+		lineageTag: 0a261d30-03cc-57d4-a0d5-c4a5caaed2dd
+		summarizeBy: sum
+		sourceColumn: arr_delay_minutes
+
+		annotation SummarizationSetBy = User
+
+	column Cancelled
+		dataType: boolean
+		lineageTag: 48931c51-293e-5fc7-9ca6-03645fe1fc45
+		summarizeBy: none
+		sourceColumn: cancelled_flag
+
+		annotation SummarizationSetBy = User
+
+	column Diverted
+		dataType: boolean
+		lineageTag: 619a893d-06f6-5f10-861d-d01ca112b7a5
+		summarizeBy: none
+		sourceColumn: diverted_flag
+
+		annotation SummarizationSetBy = User
+
+	column Distance
+		dataType: double
+		formatString: #,0
+		lineageTag: 9817d038-b650-549b-8ccb-bd8f77d4d52f
+		summarizeBy: sum
+		sourceColumn: distance_miles
+
+		annotation SummarizationSetBy = User
+
+	column 'Route Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 752b0e96-9229-552f-b92d-406b48b9082f
+		summarizeBy: none
+		sourceColumn: route_key
+
+		annotation SummarizationSetBy = User
+
+	column 'Sched Block Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: cf5f8b5f-7bb4-5435-8215-e7777e5e6b50
+		summarizeBy: sum
+		sourceColumn: sched_block_min
+
+		annotation SummarizationSetBy = User
+
+	column 'Actual Block Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: 1b1ef197-e9cf-5490-abfd-5ca3edf26c26
+		summarizeBy: sum
+		sourceColumn: actual_block_min
+
+		annotation SummarizationSetBy = User
+
+	column 'Air Time Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: ed65dd9e-437a-5fce-96a2-8ce99685fa9d
+		summarizeBy: sum
+		sourceColumn: air_time_min
+
+		annotation SummarizationSetBy = User
+
+	column 'Carrier Delay Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: ac0c78c8-8ec2-5925-9be5-3c944e149128
+		summarizeBy: sum
+		sourceColumn: delay_carrier_min
+
+		annotation SummarizationSetBy = User
+
+	column 'Weather Delay Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: edc8fe4b-b7c7-52d6-b200-8ecec7eaa78b
+		summarizeBy: sum
+		sourceColumn: delay_weather_min
+
+		annotation SummarizationSetBy = User
+
+	column 'NAS Delay Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: 3d8000ed-ad08-52e7-a89b-3789b997a9f5
+		summarizeBy: sum
+		sourceColumn: delay_nas_min
+
+		annotation SummarizationSetBy = User
+
+	column 'Security Delay Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: 709d3030-8a58-5f5f-9c37-80ef2371e757
+		summarizeBy: sum
+		sourceColumn: delay_security_min
+
+		annotation SummarizationSetBy = User
+
+	column 'Late Aircraft Delay Min'
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: b998ab71-8b89-5ea8-ae89-90e4a5266b18
+		summarizeBy: sum
+		sourceColumn: delay_late_ac_min
+
+		annotation SummarizationSetBy = User
+
+	partition Flights = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_flights.parquet"))
+				in
+				    Source
+

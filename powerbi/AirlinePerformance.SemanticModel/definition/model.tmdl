@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder","Dates","Airline","Airport","Route","Cancellation Reason","Flights"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBIDesktopVersion = 2.146.1026.0 (25.08)+fb98ab832373de81dccd5c01cd96306a48477556
+
+ref table Dates
+ref table Airline
+ref table Airport
+ref table Route
+ref table 'Delay Cause'
+ref table 'Delay Band'
+ref table 'Punctuality Stage'
+ref table 'Trend Measure'
+ref table 'Cancellation Reason'
+ref table Flights
+
+ref cultureInfo en-US
+

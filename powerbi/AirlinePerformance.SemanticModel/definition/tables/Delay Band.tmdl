@@ -1,0 +1,54 @@
+table 'Delay Band'
+	lineageTag: 0d2aec56-1e33-50b5-98b9-038ad056df94
+
+	column Band
+		dataType: string
+		lineageTag: 462c1231-7ad5-5faf-8c2b-c26e78aa62eb
+		summarizeBy: none
+		sourceColumn: [Band]
+		sortByColumn: 'Band Sort'
+
+		annotation SummarizationSetBy = User
+
+	column 'Band Sort'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0c8467b0-1be8-5c51-acad-a5667dc46bf2
+		summarizeBy: none
+		sourceColumn: [Band Sort]
+
+		annotation SummarizationSetBy = User
+
+	column Lower
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 91eaf593-a60e-5521-bb47-e9d95c159b8c
+		summarizeBy: none
+		sourceColumn: [Lower]
+
+		annotation SummarizationSetBy = User
+
+	column Upper
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7f0bee02-4ea9-50de-b271-f78ee8a5724c
+		summarizeBy: none
+		sourceColumn: [Upper]
+
+		annotation SummarizationSetBy = User
+
+	column Status
+		dataType: string
+		lineageTag: 088f8e5b-cf93-5264-b976-85f74c650901
+		summarizeBy: none
+		sourceColumn: [Status]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Delay Band' = calculated
+		mode: import
+		source = DATATABLE("Band", STRING, "Band Sort", INTEGER, "Lower", INTEGER, "Upper", INTEGER, "Status", STRING, {{"15+ early", 1, -100000, -15, "On time"}, {"1-15 early", 2, -15, 0, "On time"}, {"0-15 late", 3, 0, 16, "On time"}, {"16-30 late", 4, 16, 31, "Late"}, {"31-60 late", 5, 31, 61, "Late"}, {"61-120 late", 6, 61, 121, "Late"}, {"121-180 late", 7, 121, 181, "Late"}, {"180+ late", 8, 181, 100000, "Late"}})
+

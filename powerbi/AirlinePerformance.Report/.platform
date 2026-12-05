@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AirlinePerformance"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4082a7e5-6a7f-40d7-8d75-aba92f4afbc5"
+  }
+}

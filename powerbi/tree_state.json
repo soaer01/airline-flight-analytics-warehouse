@@ -1,0 +1,203 @@
+{
+ "query": {
+  "queryState": {
+   "Analyze": {
+    "projections": [
+     {
+      "field": {
+       "Measure": {
+        "Expression": {
+         "SourceRef": {
+          "Entity": "Flights"
+         }
+        },
+        "Property": "Cancelled Flights"
+       }
+      },
+      "queryRef": "Flights.Cancelled Flights",
+      "nativeQueryRef": "Cancelled Flights",
+      "displayName": "Cancelled flights"
+     }
+    ]
+   },
+   "ExplainBy": {
+    "projections": [
+     {
+      "field": {
+       "Column": {
+        "Expression": {
+         "SourceRef": {
+          "Entity": "Cancellation Reason"
+         }
+        },
+        "Property": "Reason"
+       }
+      },
+      "queryRef": "Cancellation Reason.Reason",
+      "nativeQueryRef": "Reason",
+      "active": true
+     },
+     {
+      "field": {
+       "Column": {
+        "Expression": {
+         "SourceRef": {
+          "Entity": "Airline"
+         }
+        },
+        "Property": "Airline"
+       }
+      },
+      "queryRef": "Airline.Airline",
+      "nativeQueryRef": "Airline",
+      "active": true
+     },
+     {
+      "field": {
+       "Column": {
+        "Expression": {
+         "SourceRef": {
+          "Entity": "Airport"
+         }
+        },
+        "Property": "Airport Code"
+       }
+      },
+      "queryRef": "Airport.Airport Code",
+      "nativeQueryRef": "Airport Code",
+      "active": false
+     },
+     {
+      "field": {
+       "Column": {
+        "Expression": {
+         "SourceRef": {
+          "Entity": "Dates"
+         }
+        },
+        "Property": "Year"
+       }
+      },
+      "queryRef": "Dates.Year",
+      "nativeQueryRef": "Year",
+      "active": false
+     },
+     {
+      "field": {
+       "Column": {
+        "Expression": {
+         "SourceRef": {
+          "Entity": "Dates"
+         }
+        },
+        "Property": "Month"
+       }
+      },
+      "queryRef": "Dates.Month",
+      "nativeQueryRef": "Month",
+      "active": false
+     }
+    ]
+   }
+  },
+  "sortDefinition": {
+   "sort": [
+    {
+     "field": {
+      "Measure": {
+       "Expression": {
+        "SourceRef": {
+         "Entity": "Flights"
+        }
+       },
+       "Property": "Cancelled Flights"
+      }
+     },
+     "direction": "Descending"
+    }
+   ]
+  }
+ },
+ "expansionStates": [
+  {
+   "roles": [
+    "ExplainBy"
+   ],
+   "levels": [
+    {
+     "queryRefs": [
+      "Cancellation Reason.Reason"
+     ],
+     "isCollapsed": true,
+     "identityKeys": [
+      {
+       "Column": {
+        "Expression": {
+         "SourceRef": {
+          "Entity": "Cancellation Reason"
+         }
+        },
+        "Property": "Reason"
+       }
+      }
+     ],
+     "isPinned": true
+    },
+    {
+     "queryRefs": [
+      "Airline.Airline"
+     ],
+     "isCollapsed": true,
+     "isPinned": true
+    },
+    {
+     "queryRefs": [
+      "Airport.Airport Code"
+     ],
+     "isCollapsed": true
+    },
+    {
+     "queryRefs": [
+      "Dates.Year"
+     ],
+     "isCollapsed": true
+    },
+    {
+     "queryRefs": [
+      "Dates.Month"
+     ],
+     "isCollapsed": true
+    }
+   ],
+   "root": {
+    "children": [
+     {
+      "identityValues": [
+       {
+        "Literal": {
+         "Value": "'Weather'"
+        }
+       }
+      ],
+      "isToggled": true
+     }
+    ]
+   }
+  }
+ ],
+ "objects": {
+  "tree": [
+   {
+    "properties": {
+     "effectiveBarsPerLevel": {
+      "expr": {
+       "Literal": {
+        "Value": "6L"
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

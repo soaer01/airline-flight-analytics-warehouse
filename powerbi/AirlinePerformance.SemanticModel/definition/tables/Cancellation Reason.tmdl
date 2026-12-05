@@ -1,0 +1,37 @@
+table 'Cancellation Reason'
+	lineageTag: 56641ded-c7ea-598f-a6a0-7930e390e6df
+
+	column 'Cancellation Reason Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 89cfb57e-c678-5eaa-87b5-ad793c112bc4
+		summarizeBy: none
+		sourceColumn: cancellation_reason_key
+
+		annotation SummarizationSetBy = User
+
+	column Code
+		dataType: string
+		lineageTag: dcb09e61-3fb9-5e12-ab92-d42aed9ddb6c
+		summarizeBy: none
+		sourceColumn: code
+
+		annotation SummarizationSetBy = User
+
+	column Reason
+		dataType: string
+		lineageTag: d5813b3b-505a-59b1-ae5b-75a023992f5a
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = User
+
+	partition 'Cancellation Reason' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_cancellation_reason.parquet"))
+				in
+				    Source
+
